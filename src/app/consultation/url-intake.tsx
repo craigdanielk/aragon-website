@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { BusinessIntelligence } from "@/app/api/phase0/extract/route";
 import { AgentArms, Button, Container, ErrorState, Input, LoadingState } from "@/design/components";
-import { findClientByDomain } from "@/lib/phase0-clients";
 
 interface Props {
   onComplete: (intelligence: BusinessIntelligence) => void;
@@ -23,13 +22,6 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
       return;
     }
     setFieldError("");
-
-    // Check for a preconfigured client first — skip API extraction entirely
-    const preconfigured = findClientByDomain(address);
-    if (preconfigured) {
-      onComplete(preconfigured.intelligence as BusinessIntelligence);
-      return;
-    }
 
     setStatus("extracting");
     try {
