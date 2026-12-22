@@ -28,6 +28,17 @@ npm run lint     # eslint
 - `next.config.ts` — Next.js config
 - `globals.css` — Global styles (Tailwind)
 
+## Content store and review desk
+- `docs/content-backend-decision.md` — why it is built this way
+- `supabase/migrations/*_aragon_*.sql` — tables, rules and functions; rollbacks in `supabase/rollbacks/`. The database is shared, so run these files by hand; do not `supabase db push`
+- `src/lib/aragon/` — sessions, store access, import checks; `src/app/admin/` — the review desk
+- `src/lib/content.ts` — published database posts merged with the MDX files; MDX alone when the database is unavailable
+- `POST /api/import/stories` — story packages from the content engine, always saved as drafts
+- Settings: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ARAGON_IMPORT_SECRET` (32+ characters)
+- `node scripts/create-admin.mjs` prints the SQL for an account; `node scripts/import-mdx.mjs` moves the MDX posts (dry run by default)
+- Tests: `npm test`, `npm run test:db` (needs local Postgres tools), `npm run test:e2e` (also PostgREST and Playwright)
+- Do not commit drafts to `content/blog`: this repository is public
+
 ## Known Gotchas
 - Uses Next.js 16 (bleeding edge) — check compatibility before adding packages
 - Content lives in `content/` at project root, not in `src/`

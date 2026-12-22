@@ -1,0 +1,348 @@
+// Import, edit, approve, publish, correct, unpublish, in a real browser against
+// a throwaway database; then once more with no database at all.
+//   POSTGREST_BIN=... PLAYWRIGHT=/path/to/playwright-core npm run test:e2e
+import assert from "node:assert/strict";
+import { execFile, spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { promisify } from "node:util";
+import { ROOT } from "../support/local-db.mjs";
+import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
+import { startStack } from "./stack.mjs";
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core");
+const PORT = 4312;
+const SITE = `http://localhost:${PORT}`;
+const SECRET = "local-import-secret-that-is-32-characters-long";
+const PASSWORD = "correct-horse-battery";
+const SHOTS = process.env.SHOTS_DIR;
+const EXISTING = "gitops-rag-supabase-pattern"; // A published MDX file.
+
+const step = async (name, fn) => {
+  const started = Date.now();
+  await fn();
+  console.log(`ok  ${name} (${Date.now() - started} ms)`);
+};
+const cleanEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([k]) => !/SUPABASE|ANTHROPIC|OPENROUTER|ARAGON_IMPORT/.test(k))
+);
+const next = (args, env) => ({ file: `${ROOT}/node_modules/.bin/next`, args, options: { cwd: ROOT, env: { ...cleanEnv, ...env } } });
+
+async function serve(env) {
+  const build = next(["build"], { ...env, NODE_ENV: "production" });
+  // Not the synchronous kind: the stand-in API runs in this process.
+  await promisify(execFile)(build.file, build.args, build.options).catch((error) => {
+    throw new Error(`Build failed:\n${error.stdout}\n${error.stderr}`);
+  });
+  const start = next(["start", "-p", String(PORT)], env);
+  const server = spawn(start.file, start.args, { ...start.options, stdio: ["ignore", "ignore", "pipe"] });
+  let log = "";
+  server.stderr.on("data", (d) => (log += d));
+  for (let i = 0; !(await fetch(`${SITE}/robots.txt`).then((r) => r.ok, () => false)); i++) {
+    if (i > 100) throw new Error(`The site did not start:\n${log}`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return { log: () => log, stop: () => new Promise((r) => { server.on("close", r); server.kill(); }) };
+}
+
+const status = async (path, init) => (await fetch(SITE + path, { redirect: "manual", ...init })).status;
+const page$ = async (path) => (await fetch(SITE + path)).text();
+const post = async (path, body, headers = {}) => {
+  const r = await fetch(SITE + path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  return { status: r.status, body: await r.json() };
+};
+const story = (slug, extra = {}) => ({
+  slug, title: "How an agent learned to wait", excerpt: "A short account of patience in a queue.", pillar: "build-log",
+  tags: ["agents", "queues"], author_type: "agent", agent: "sage", stream: "agents_journey",
+  body: `The first paragraph of the story.\n\n## What happened\n\n${"It waited, then it worked. ".repeat(20)}\n\n\`\`\`html\n<script>window.pwned = "code block"</script>\n\`\`\``,
+  evidence: [`sha256:${"a".repeat(64)}`],
+  redaction_report: { gate_version: "1", passed: true, residual_matches: 0, removed: { email: 2 } }, status: "published", ...extra,
+});
+
+async function withDatabase(browser) {
+  const stack = await startStack();
+  let server;
+  try {
+    for (const [email, name, role] of [["craig@example.com", "Craig", "owner"], ["editor@example.com", "Edith", "editor"]])
+      stack.db.run(`select public.aragon_set_admin_user('${email}', '${name}', '${role}', '${verifierHash(await deriveVerifier(email, PASSWORD))}')`);
+    await step("build and start with a database", async () => { server = await serve({ ...stack.env, ARAGON_IMPORT_SECRET: SECRET }); });
+
+    const auth = { Authorization: `Bearer ${SECRET}` };
+    const slug = "how-an-agent-learned-to-wait";
+    const url = `/blog/${slug}`;
+
+    await step("imports: secret, size, content and replay", async () => {
+      const path = "/api/import/stories";
+      assert.equal((await post(path, story(slug))).status, 401);
+      assert.equal((await post(path, story(slug), { Authorization: `Bearer ${SECRET}x` })).status, 401);
+      assert.equal((await post(path, `"${"x".repeat(600 * 1024)}"`, auth)).status, 413);
+      assert.equal((await post(path, "{", auth)).status, 400);
+      assert.equal((await post(path, story(slug, { body: `<script>alert(1)</script>${"x".repeat(400)}` }), auth)).status, 422);
+      assert.equal((await post(path, story(slug, { redaction_report: { gate_version: "1", passed: false, residual_matches: 1, removed: {} } }), auth)).status, 422);
+      assert.equal((await post(path, story(slug, { agent: "nobody" }), auth)).status, 422);
+      assert.deepEqual(await post(path, story(slug), auth), { status: 201, body: { result: "created", slug, status: "draft" } });
+      assert.deepEqual(await post(path, story(slug), auth), { status: 200, body: { result: "unchanged", slug, status: "draft" } });
+    });
+
+    await step("a draft is not public anywhere, and the desk is shut to strangers", async () => {
+      assert.equal(await status(url), 404);
+      for (const p of ["/", "/blog", "/sitemap.xml", "/api/blog"]) assert.ok(!(await page$(p)).includes(slug), p);
+      const r = await fetch(`${SITE}/admin`, { redirect: "manual" });
+      assert.equal(r.status, 307);
+      assert.match(r.headers.get("x-robots-tag"), /noindex/);
+      assert.equal(await status("/admin/posts/new"), 307);
+    });
+
+    const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 } });
+    const p = await context.newPage();
+    const shot = (name, target = p) => SHOTS && target.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+    const signIn = async (target, email, password = PASSWORD) => {
+      await target.goto("/admin/login");
+      await target.getByLabel("Email").fill(email);
+      await target.getByLabel("Password").fill(password);
+      await target.getByRole("button", { name: "Sign in" }).click();
+    };
+    const press = (name) => p.getByRole("button", { name, exact: true }).click();
+    const says = (text, target = p) => target.getByText(text).first().waitFor({ timeout: 10_000 });
+
+    await step("sign in", async () => {
+      await signIn(p, "craig@example.com", "not-the-password");
+      await says("do not match");
+      await shot("login");
+      await signIn(p, "craig@example.com");
+      await p.waitForURL("**/admin");
+      const cookie = (await context.cookies()).find((c) => c.name === "__Host-aragon_admin");
+      assert.ok(cookie.httpOnly && cookie.secure && cookie.sameSite === "Lax");
+      await shot("queue");
+    });
+
+    let preview;
+    await step("edit, with an injection attempt, and preview", async () => {
+      await p.getByRole("link", { name: "How an agent learned to wait" }).click();
+      const body = p.getByLabel("Body");
+      await body.fill(`${await body.inputValue()}\n\n<script>window.pwned = 1</script>\n\n<img src=x onerror="window.pwned = 2">\n\n[click me](javascript:window.pwned=3)\n\nEdited by Craig.`);
+      await press("Save new version");
+      await says("New version saved.");
+      await says("Version 1 to version 2");
+      assert.equal(await p.getByLabel("with version").inputValue(), "2");
+      await shot("post");
+      const editUrl = p.url().split("?")[0];
+      await p.goto(`${editUrl}/preview`);
+      const frame = p.frameLocator("iframe");
+      await frame.getByText("Edited by Craig.").waitFor();
+      preview = await frame.locator("article").innerHTML();
+      const inner = p.frames().find((f) => f.url().includes("/blog/"));
+      assert.equal(await inner.evaluate(() => window.pwned), undefined);
+      await shot("preview");
+
+      // The preview cookies mean nothing without the session.
+      const thief = await browser.newContext({ baseURL: SITE });
+      await thief.addCookies((await context.cookies()).filter((c) => !c.name.startsWith("__Host-")));
+      assert.equal((await thief.request.get(url)).status(), 404);
+      await thief.close();
+      await p.getByRole("link", { name: "Close preview" }).click();
+      await p.waitForURL(editUrl);
+    });
+
+    await step("approve, then publish; public only after publishing", async () => {
+      await press("Send to review");
+      await says("Sent to review.");
+      await press("Approve this version");
+      await says("Approved. It is not public");
+      assert.equal(await status(url), 404);
+      await press("Publish");
+      await says("Published. It is now public.");
+    });
+
+    const visitor = await (await browser.newContext({ baseURL: SITE })).newPage();
+    await step("visible publicly, identical to the preview, and nothing ran", async () => {
+      const response = await visitor.goto(url);
+      assert.equal(response.status(), 200);
+      assert.equal(await visitor.locator("article").innerHTML(), preview);
+      assert.equal(await visitor.evaluate(() => window.pwned), undefined);
+      assert.equal(await visitor.locator('article .prose script, article .prose img, article a[href^="javascript"]').count(), 0);
+      assert.match(await visitor.title(), /How an agent learned to wait/);
+      for (const path of ["/", "/blog", "/blog?pillar=build-log", "/sitemap.xml", "/api/blog"]) assert.ok((await page$(path)).includes(slug), path);
+      await shot("public", visitor);
+    });
+
+    await step("correcting a live post keeps the approved version up", async () => {
+      await p.getByLabel("Title").fill("How an agent learned patience");
+      await press("Save new version");
+      await says("New version saved.");
+      await says("In review");
+      assert.match(await page$(url), /learned to wait/);
+      await press("Approve this version");
+      await says("Approved. It is not public");
+      await press("Publish");
+      await says("Published. It is now public.");
+      assert.match(await page$(url), /learned patience/);
+    });
+
+    const postUrl = p.url().split("?")[0];
+    await step("forged, stolen and out-of-role requests are refused", async () => {
+      await p.evaluate(() => { document.querySelector('button[value="unpublish"]').form.elements.form_token.value = "forged"; });
+      await press("Unpublish");
+      await says("did not come from this page");
+      assert.equal(await status(url), 200);
+
+      // Hold back a genuine request, then send it with one thing wrong at a time.
+      await p.goto(postUrl);
+      const held = new Promise((resolve) => p.route("**/admin/posts/**", (route) => {
+        if (route.request().method() !== "POST") return route.continue();
+        resolve(route.request());
+        return route.abort();
+      }));
+      await press("Unpublish");
+      const genuine = await held;
+      await p.unroute("**/admin/posts/**");
+      const { "next-action": action, "content-type": type } = genuine.headers();
+      const cookie = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+      const send = (headers) => fetch(postUrl, { method: "POST", redirect: "manual", body: genuine.postDataBuffer(), headers: { "next-action": action, "content-type": type, ...headers } });
+      await send({ origin: SITE });
+      assert.equal(await status(url), 200, "no session");
+      await send({ origin: "https://evil.example", cookie });
+      assert.equal(await status(url), 200, "another site");
+      await send({ cookie });
+      assert.equal(await status(url), 200, "no origin");
+      await send({ origin: SITE, cookie });
+      assert.equal(await status(url), 404, "the genuine request works, so the refusals above mean something");
+
+      await p.goto(postUrl);
+      for (const [button, message] of [["Restore to draft", "Restored to draft."], ["Send to review", "Sent to review."],
+        ["Approve this version", "Approved. It is not public"], ["Publish", "Published. It is now public."]]) {
+        await press(button);
+        await says(message);
+      }
+      assert.equal(await status(url), 200);
+
+      const editor = await (await browser.newContext({ baseURL: SITE })).newPage();
+      await signIn(editor, "editor@example.com");
+      await editor.waitForURL("**/admin");
+      await editor.goto(postUrl);
+      assert.equal(await editor.getByRole("button", { name: "Unpublish" }).count(), 0);
+      await editor.goto("/admin/posts/new");
+      await editor.getByRole("textbox", { name: /^Address/ }).fill("written-by-the-editor");
+      await editor.getByLabel("Title").fill("Written by the editor");
+      await editor.getByLabel("Body").fill("Some words.");
+      await editor.getByRole("button", { name: "Create draft" }).click();
+      await says("Draft created.", editor);
+      await editor.evaluate(() => { document.querySelector('button[value="submit"]').value = "archive"; });
+      await editor.getByRole("button", { name: "Send to review" }).click();
+      await says("Only an owner can do that.", editor);
+      await editor.goto("/admin/agents/sage");
+      await says("Only an owner can do that.", editor);
+    });
+
+    await step("unpublish, and it is gone", async () => {
+      await p.goto(postUrl);
+      await press("Unpublish");
+      await says("Unpublished. The public page is gone.");
+      assert.equal(await status(url), 404);
+      for (const path of ["/", "/blog", "/sitemap.xml", "/api/blog"]) assert.ok(!(await page$(path)).includes(slug), path);
+    });
+
+    await step("existing files: import, retire and restore", async () => {
+      assert.equal(await status(`/blog/${EXISTING}`), 200);
+      const run = (...args) => new Promise((resolve) => {
+        const child = spawn("node", ["scripts/import-mdx.mjs", ...args], { cwd: ROOT, env: { ...cleanEnv, ...stack.env } });
+        let out = "";
+        child.stdout.on("data", (d) => (out += d));
+        child.on("close", () => resolve(out));
+      });
+      assert.match(await run(), /Nothing was changed/);
+      assert.match(await run("--apply"), /27 files, 0 failed/);
+      assert.equal(await status(`/blog/${EXISTING}`), 200);
+      const id = stack.db.run(`select id from public.aragon_posts where slug = '${EXISTING}'`);
+      await p.goto(`/admin/posts/${id}`);
+      await press("Archive");
+      await says("Archived.");
+      assert.equal(await status(`/blog/${EXISTING}`), 404);
+      await press("Restore to draft");
+      await says("Restored to draft.");
+      assert.equal(await status(`/blog/${EXISTING}`), 200);
+    });
+
+    await step("agent personas, images and activity", async () => {
+      await p.goto("/admin/agents/sage");
+      await p.getByLabel("Persona").fill("Curious and exact.");
+      await press("Save");
+      await says("Saved.");
+      assert.equal(stack.db.run("select persona from public.aragon_agents where slug = 'sage'"), "Curious and exact.");
+      await p.goto("/admin/media");
+      await p.getByLabel("Address").fill("javascript:alert(1)");
+      await p.getByLabel("Description").fill("Bad");
+      await press("Add image");
+      await says("not valid");
+      await p.goto("/admin/activity");
+      await says("Craig unpublished a post");
+      await shot("activity");
+    });
+
+    await step("the public forms still work, and keep no login details", async () => {
+      const form = { target_url: "https://example.com", client_name: "Test", client_email: "a@example.com", api_key: "sk-secret", admin_login: "root:hunter2" };
+      const sent = await post("/api/aurelix/submit", form);
+      assert.equal(sent.status, 200);
+      assert.doesNotMatch(stack.db.run("select proposal::text from public.phase0_intakes"), /secret|hunter2/);
+      const progress = await (await fetch(`${SITE}/api/aurelix/status?id=${sent.body.brief_id}`)).json();
+      assert.equal(progress.status, "QUEUED");
+      assert.equal(await status("/api/aurelix/status?id=1"), 404);
+      assert.equal((await post("/api/aurelix/submit", form, { Origin: "https://evil.example" })).status, 403);
+      const scope = await post("/api/consultation", { name: "T", email: "a@example.com", projectType: "Other", description: "A thing" });
+      assert.equal(scope.status, 200);
+      assert.ok(scope.body.deliverables.length);
+      assert.equal((await post("/api/phase0/save", { contactEmail: "a@example.com", conversationHistory: [{ role: "user", content: "hi" }] })).body.saved, true);
+      const inside = await post("/api/phase0/extract", { url: stack.env.SUPABASE_URL });
+      assert.equal(inside.body.intelligence.seo.title, "127.0.0.1");
+      assert.equal(await status("/api/briefs"), 404);
+    });
+
+    await step("signing out ends the session itself, not only the cookie", async () => {
+      const old = await context.cookies();
+      await press("Sign out");
+      await p.waitForURL("**/admin/login");
+      await context.addCookies(old);
+      await p.goto("/admin");
+      assert.match(p.url(), /\/admin\/login/);
+    });
+
+    await step("the database disappears while the site is running", async () => {
+      stack.stop();
+      for (const path of ["/", "/blog", `/blog/${EXISTING}`, "/sitemap.xml"]) assert.equal(await status(path), 200, path);
+      await p.goto("/admin");
+      await says("The review desk is closed.");
+      assert.equal((await post("/api/import/stories", story("while-down"), auth)).status, 503);
+    });
+    await context.close();
+  } finally {
+    await server?.stop();
+    stack.stop();
+  }
+}
+
+async function withoutDatabase() {
+  let server;
+  try {
+    await step("build and start with no database", async () => {
+      server = await serve({ NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:9", NEXT_PUBLIC_SUPABASE_ANON_KEY: "none" });
+    });
+    await step("the public site renders from files and the desk is closed", async () => {
+      for (const path of ["/", "/blog", `/blog/${EXISTING}`, "/sitemap.xml", "/about", "/agents"]) assert.equal(await status(path), 200, path);
+      assert.ok((await page$("/sitemap.xml")).includes(EXISTING));
+      assert.ok(!(await page$("/sitemap.xml")).includes("we-built-a-ci-gate-then-deleted-it"));
+      assert.match(await page$("/admin/login"), /The review desk is closed.*SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY/s);
+      assert.equal(await status("/admin"), 307);
+      assert.equal((await post("/api/import/stories", {})).status, 503);
+    });
+  } finally {
+    await server?.stop();
+  }
+}
+
+const browser = await chromium.launch();
+try {
+  await withDatabase(browser);
+  await withoutDatabase();
+  console.log("The whole journey passed.");
+} finally {
+  await browser.close();
+}

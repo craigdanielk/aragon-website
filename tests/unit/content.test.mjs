@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { diffLines } from "../../src/lib/aragon/diff.ts";
+import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
+import { bodyProblems, parseStoryPackage } from "../../src/lib/aragon/story-package.ts";
+import { readJson } from "../../src/lib/server/request-guard.ts";
+import { fetchPublicPage, isPublicAddress } from "../../src/lib/server/safe-fetch.ts";
+
+const good = () => ({
+  slug: "a-good-story", title: "A good story", excerpt: "An excerpt that is long enough.", pillar: "build-log",
+  tags: ["agents"], author_type: "agent", agent: "sage", stream: "agents_journey", body: "Plain words. ".repeat(40),
+  evidence: [`sha256:${"a".repeat(64)}`],
+  redaction_report: { gate_version: "1", passed: true, residual_matches: 0, removed: { email: 2 } }, status: "draft",
+});
+const errorsFor = (change) => {
+  const result = parseStoryPackage({ ...good(), ...change });
+  return result.ok ? [] : result.errors;
+};
+
+test("a valid package passes, and its claimed status is dropped", () => {
+  const draft = parseStoryPackage(good());
+  const claimed = parseStoryPackage({ ...good(), status: "published" });
+  assert.ok(draft.ok && claimed.ok);
+  assert.ok(!("status" in claimed.story));
+  assert.equal(draft.hash, claimed.hash);
+  const reordered = parseStoryPackage(Object.fromEntries(Object.entries(good()).reverse()));
+  assert.ok(reordered.ok && reordered.hash === draft.hash);
+});
+
+test("each broken field is named", () => {
+  for (const [field, change] of Object.entries({
+    slug: { slug: "../etc" }, title: { title: "<script>alert(1)</script>" }, excerpt: { excerpt: "short" },
+    pillar: { pillar: "nope" }, tags: { tags: ["Bad Tag"] }, agent: { agent: null }, stream: { stream: 1 },
+    body: { body: "too short" }, evidence: { evidence: ["/Users/someone/session"] }, author_type: { author_type: "bot" },
+    redaction_report: { redaction_report: { ...good().redaction_report, passed: false } }, extra: { extra: 1 },
+  })) assert.match(errorsFor(change).join("\n"), new RegExp(`^${field}:`, "m"), field);
+  assert.ok(errorsFor({ redaction_report: undefined }).length);
+  for (const input of [null, [], "x", 1]) assert.equal(parseStoryPackage(input).ok, false);
+});
+
+test("code and markup in a body are refused, but shown in code blocks they are fine", () => {
+  for (const bad of [
+    "import x from 'y'", "export const x = 1", "<script>alert(1)</script>", "Hi <img src=x onerror=alert(1)>",
+    "<Component />", "<!-- hidden -->", "[x](javascript:alert(1))", "[x]: data:text/html,hi",
+    "```\ncode\n```\n<b>after</b>", "`a` <i>b</i>",
+  ]) assert.notDeepEqual(bodyProblems(bad), [], bad);
+  for (const fine of [
+    "```jsx\nimport x from 'y'\n<script>alert(1)</script>\n```", "Use `<div>` here", "``a ` <b>``", "~~~\n<b>\n~~~",
+    "a < b and c > d", "<https://example.com>", "import taxes rose", "[x](https://example.com)",
+  ]) assert.deepEqual(bodyProblems(fine), [], fine);
+});
+
+test("differences show added and removed lines and fold the rest", () => {
+  const before = Array.from({ length: 20 }, (_, i) => `line ${i}`);
+  const after = [...before];
+  after[10] = "changed";
+  const diff = diffLines(before.join("\n"), after.join("\n"), 1);
+  assert.deepEqual(diff.map((l) => `${l.kind}:${l.text}`), [
+    "skipped:9 unchanged lines", "same:line 9", "removed:line 10", "added:changed", "same:line 11", "skipped:8 unchanged lines",
+  ]);
+  assert.deepEqual(diffLines("a\nb\nc", "a\nx\nb\nc\ny", 9).filter((l) => l.kind !== "same").map((l) => l.text), ["x", "y"]);
+});
+
+test("password keys depend on the person and the password", async () => {
+  const [a, sameA, otherPassword, otherPerson] = await Promise.all([
+    deriveVerifier("Craig@Example.com ", "correct horse"), deriveVerifier("craig@example.com", "correct horse"),
+    deriveVerifier("craig@example.com", "wrong"), deriveVerifier("someone@example.com", "correct horse"),
+  ]);
+  assert.equal(a, sameA);
+  assert.equal(new Set([a, otherPassword, otherPerson, verifierHash(a)]).size, 4);
+});
+
+test("only public addresses may be fetched", async () => {
+  for (const ip of ["127.0.0.1", "10.1.2.3", "172.31.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0",
+    "::1", "::", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "2002:7f00:1::", "nonsense"])
+    assert.equal(isPublicAddress(ip), false, ip);
+  for (const ip of ["1.1.1.1", "93.184.216.34", "2606:4700:4700::1111"]) assert.equal(isPublicAddress(ip), true, ip);
+  for (const url of ["http://127.0.0.1/", "http://2130706433/", "http://0x7f.1/", "http://[::1]/", "http://[::ffff:7f00:1]/",
+    "http://localhost/", "file:///etc/passwd", "http://example.com:8080/", "http://user:pw@example.com/"])
+    await assert.rejects(fetchPublicPage(url), /not allowed/i, url);
+});
+
+test("oversized and malformed bodies are refused", async () => {
+  const post = (body) => new Request("http://x/", { method: "POST", body });
+  const status = async (body) => {
+    const result = await readJson(post(body), 100);
+    return result.ok ? 200 : result.status;
+  };
+  assert.deepEqual(await Promise.all(['{"a":1}', "{", "x".repeat(101)].map(status)), [200, 400, 413]);
+});
