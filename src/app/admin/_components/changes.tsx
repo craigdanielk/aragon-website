@@ -7,10 +7,10 @@ const FIELDS: [keyof Revision, string][] = [
   ["og_image", "Sharing image"], ["win", "Win"],
 ];
 const TONE = {
-  added: "bg-green-500/15",
-  removed: "bg-red-500/15",
+  added: "bg-success-soft",
+  removed: "bg-danger-soft",
   same: "",
-  skipped: "opacity-60 italic",
+  skipped: "text-fg-subtle italic",
 };
 const MARK = { added: "+", removed: "-", same: " ", skipped: " " };
 const SAY = { added: "Added: ", removed: "Removed: ", same: "", skipped: "" };
@@ -21,12 +21,12 @@ export function Changes({ from, to }: { from: Revision; to: Revision }) {
   const fields = FIELDS.filter(([key]) => show(from[key]) !== show(to[key]));
   const sameBody = from.body === to.body;
   return (
-    <div className="space-y-4 text-sm">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 text-small">
       {fields.map(([key, label]) => (
         <div key={key}>
           <h3 className="font-medium">{label}</h3>
-          <p className={`${TONE.removed} px-2 py-1`}><span className="sr-only">Was: </span>{show(from[key])}</p>
-          <p className={`${TONE.added} px-2 py-1`}><span className="sr-only">Now: </span>{show(to[key])}</p>
+          <p className={`${TONE.removed} px-2 py-1 break-words`}><span className="sr-only">Was: </span>{show(from[key])}</p>
+          <p className={`${TONE.added} px-2 py-1 break-words`}><span className="sr-only">Now: </span>{show(to[key])}</p>
         </div>
       ))}
       {sameBody ? (
@@ -34,7 +34,7 @@ export function Changes({ from, to }: { from: Revision; to: Revision }) {
       ) : (
         <div>
           <h3 className="mb-1 font-medium">Body</h3>
-          <div className="rounded-md border border-[var(--border)] font-mono text-xs leading-relaxed">
+          <div className="overflow-hidden rounded-control border border-line py-1 font-mono text-meta leading-relaxed">
             {diffLines(from.body, to.body).map((line, n) => (
               <div key={n} className={`flex gap-2 px-2 ${TONE[line.kind]}`}>
                 <span aria-hidden className="select-none">{MARK[line.kind]}</span>

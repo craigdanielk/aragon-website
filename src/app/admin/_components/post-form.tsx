@@ -1,8 +1,10 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
+import { Button, Checkbox, Input, Select, Textarea } from "@/design/components";
+import { PILLARS } from "@/lib/types";
 import { createPost, savePost, type FormState } from "../actions";
-import { Button, Field, inputClass, Notice } from "./ui";
+import { Notice, Refusal } from "./ui";
 
 export interface PostFormValues {
   title: string;
@@ -30,14 +32,17 @@ interface Props {
   post?: { id: string; revisionId: string; resetsReview: boolean };
 }
 
-const PILLARS = [
-  ["build-log", "Build log"], ["pattern-library", "Pattern library"], ["cost-breakdown", "Cost breakdown"],
-  ["tool-autopsy", "Tool autopsy"], ["reference-stack", "Reference stack"], ["operations", "Operations"],
-  ["market-context", "Market context"],
-];
+const PILLAR_OPTIONS = PILLARS.map((p) => ({ value: p.id, label: p.label }));
 const STREAMS = [
-  ["", "None"], ["technical_blog", "Technical blog"], ["agents_journey", "Agent's journey"],
-  ["debug_solutions", "Debug solutions"], ["industry_analysis", "Industry analysis"],
+  { value: "", label: "None" },
+  { value: "technical_blog", label: "Technical blog" },
+  { value: "agents_journey", label: "Agent's journey" },
+  { value: "debug_solutions", label: "Debug solutions" },
+  { value: "industry_analysis", label: "Industry analysis" },
+];
+const AUTHORS = [
+  { value: "craig", label: "Craig" },
+  { value: "agent", label: "An agent" },
 ];
 
 export function PostForm({ formToken, values, start, agents, images, post }: Props) {
@@ -55,7 +60,6 @@ export function PostForm({ formToken, values, start, agents, images, post }: Pro
 
   const bind = (name: Exclude<keyof PostFormValues, "win">) => ({
     name,
-    className: inputClass,
     value: form[name],
     onChange: (e: { target: { value: string } }) => {
       const { value } = e.target;
@@ -67,57 +71,69 @@ export function PostForm({ formToken, values, start, agents, images, post }: Pro
     const data = new FormData(event.currentTarget);
     startTransition(() => action(data));
   };
-  const options = (list: string[][]) => list.map(([value, label]) => <option key={value} value={value}>{label}</option>);
 
   return (
-    <form action={action} onSubmit={submit} className="space-y-4">
+    <form action={action} onSubmit={submit} className="grid gap-5">
       <input type="hidden" name="form_token" value={formToken} />
       {post && <input type="hidden" name="post_id" value={post.id} />}
       {post && <input type="hidden" name="revision_id" value={post.revisionId} />}
-      {state.error && <Notice kind="error">{state.error}</Notice>}
+      {state.error && <Refusal message={state.error} />}
       {state.saved && !dirty && <Notice>{state.saved}</Notice>}
       {!post && (
-        <Field label="Address" hint="Lower-case words joined by hyphens. It cannot be changed later.">
-          <input className={inputClass} name="slug" required minLength={3} maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-        </Field>
+        <Input
+          label="Address"
+          hint="Lower-case words joined by hyphens. It cannot be changed later."
+          name="slug"
+          required
+          minLength={3}
+          maxLength={120}
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        />
       )}
-      <Field label="Title"><input {...bind("title")} required maxLength={200} /></Field>
-      <Field label="Excerpt"><textarea {...bind("excerpt")} rows={3} maxLength={600} /></Field>
-      <Field label="Body" hint="Markdown. HTML is shown as text, never run.">
-        <textarea {...bind("body")} className={`${inputClass} font-mono leading-relaxed`} rows={28} required maxLength={200000} spellCheck />
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Pillar"><select {...bind("pillar")}>{options(PILLARS)}</select></Field>
-        <Field label="Stream"><select {...bind("stream")}>{options(STREAMS)}</select></Field>
-        <Field label="Written by">
-          <select {...bind("author_type")}>{options([["craig", "Craig"], ["agent", "An agent"]])}</select>
-        </Field>
+      <Input label="Title" {...bind("title")} required maxLength={200} />
+      <Textarea label="Excerpt" {...bind("excerpt")} rows={3} maxLength={600} />
+      <Textarea
+        label="Body"
+        hint="Markdown. HTML is shown as text, never run."
+        {...bind("body")}
+        className="font-mono text-small leading-relaxed"
+        rows={28}
+        required
+        maxLength={200000}
+        spellCheck
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Select label="Pillar" options={PILLAR_OPTIONS} {...bind("pillar")} />
+        <Select label="Stream" options={STREAMS} {...bind("stream")} />
+        <Select label="Written by" options={AUTHORS} {...bind("author_type")} />
         {form.author_type === "agent" && (
-          <Field label="Agent">
-            <select {...bind("agent")} required>
-              {options([["", "Choose an agent"], ...agents.map((a) => [a.slug, a.name])])}
-            </select>
-          </Field>
+          <Select
+            label="Agent"
+            placeholder="Choose an agent"
+            options={agents.map((a) => ({ value: a.slug, label: a.name }))}
+            {...bind("agent")}
+            required
+          />
         )}
-        <Field label="Tags" hint="Separated by commas"><input {...bind("tags")} /></Field>
-        <Field label="Date shown" hint="Leave empty to use the day it is first published"><input {...bind("post_date")} type="date" /></Field>
-        <Field label="Main image" hint="A path on this site, or an https address"><input {...bind("hero_image")} list="known-images" maxLength={500} /></Field>
-        <Field label="Sharing image"><input {...bind("og_image")} list="known-images" maxLength={500} /></Field>
+        <Input label="Tags" hint="Separated by commas" {...bind("tags")} />
+        <Input label="Date shown" hint="Leave empty to use the day it is first published" {...bind("post_date")} type="date" />
+        <Input label="Main image" hint="A path on this site, or an https address" {...bind("hero_image")} list="known-images" maxLength={500} />
+        <Input label="Sharing image" {...bind("og_image")} list="known-images" maxLength={500} />
       </div>
       <datalist id="known-images">
         {images.map((i) => <option key={i.location} value={i.location}>{i.alt}</option>)}
       </datalist>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="win" checked={form.win} onChange={(e) => { const { checked } = e.target; setForm((f) => ({ ...f, win: checked })); }} />
-        Mark as a win
-      </label>
-      {post && (
-        <Field label="What changed (optional)"><input className={inputClass} name="change_note" maxLength={500} /></Field>
-      )}
+      <Checkbox
+        label="Mark as a win"
+        name="win"
+        checked={form.win}
+        onChange={(e) => { const { checked } = e.target; setForm((f) => ({ ...f, win: checked })); }}
+      />
+      {post && <Input label="What changed (optional)" name="change_note" maxLength={500} />}
       <div className="flex flex-wrap items-center gap-4">
-        <Button kind="primary" disabled={pending || (!!post && !dirty)}>{pending ? "Saving" : post ? "Save new version" : "Create draft"}</Button>
+        <Button type="submit" loading={pending} disabled={!!post && !dirty}>{pending ? "Saving" : post ? "Save new version" : "Create draft"}</Button>
         {post && dirty && (
-          <span role="status" className="text-sm">
+          <span role="status" className="text-small text-fg-muted">
             Unsaved changes.{post.resetsReview ? " Saving returns this post to review." : ""}
           </span>
         )}

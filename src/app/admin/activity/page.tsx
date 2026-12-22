@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Card, TextLink } from "@/design/components";
 import { listAudit } from "@/lib/aragon/admin-db";
 import { requireAdmin } from "@/lib/aragon/session";
 import { Desk } from "../_components/desk";
@@ -16,16 +16,16 @@ export default async function ActivityPage() {
   const entries = await listAudit();
   return (
     <Desk admin={admin} title="Activity">
-      <ol className="divide-y divide-[var(--border)] text-sm">
+      <Card as="ol" padding="none" className="divide-y divide-line px-4 text-small sm:px-6">
         {entries.map((entry) => (
           <li key={entry.id} className="flex flex-wrap gap-x-4 gap-y-1 py-3">
-            <span className="w-52 opacity-70"><When at={entry.at} /></span>
+            <span className="w-52 text-fg-subtle"><When at={entry.at} /></span>
             <span>{entry.actor_name} {ACTIONS[entry.action] ?? entry.action}</span>
-            {entry.post_id && <Link href={`/admin/posts/${entry.post_id}`} className="underline underline-offset-4">Open post</Link>}
-            {typeof entry.detail.note === "string" && <span className="basis-full">{entry.detail.note}</span>}
+            {entry.post_id && <TextLink href={`/admin/posts/${entry.post_id}`}>Open post</TextLink>}
+            {typeof entry.detail.note === "string" && <span className="basis-full text-fg-muted">{entry.detail.note}</span>}
           </li>
         ))}
-      </ol>
+      </Card>
     </Desk>
   );
 }

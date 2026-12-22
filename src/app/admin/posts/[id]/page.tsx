@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Button, Select, TextLink, Textarea, buttonClass } from "@/design/components";
 import {
   getPost, listAgents, listDecisions, listMedia, listRevisions, messageFor, type AdminPost, type Revision,
 } from "@/lib/aragon/admin-db";
@@ -8,7 +8,7 @@ import { movePost } from "../../actions";
 import { Changes } from "../../_components/changes";
 import { Desk } from "../../_components/desk";
 import { PostForm, type PostFormValues } from "../../_components/post-form";
-import { Button, buttonClass, Field, inputClass, Notice, Panel, Status, When } from "../../_components/ui";
+import { Notice, Panel, PostStatusBadge, Refusal, When } from "../../_components/ui";
 
 const DONE: Record<string, string> = {
   created: "Draft created.",
@@ -52,6 +52,7 @@ export default async function PostPage({ params, searchParams }: Props) {
   // With nothing chosen, show what would change on the public page.
   const to = at(query.to) ?? current;
   const from = at(query.from) ?? (live && live.id !== current.id ? live : revisions.find((r) => r.revision_no === to.revision_no - 1));
+  const versions = revisions.map((r) => ({ value: String(r.revision_no), label: String(r.revision_no) }));
   const lastDecision = decisions[0];
   const reuse = at(query.use);
   const reusing = reuse && reuse.id !== current.id && post.status !== "archived";
@@ -62,15 +63,16 @@ export default async function PostPage({ params, searchParams }: Props) {
     <Desk
       admin={admin}
       title={current.title}
-      aside={<a href={`/admin/posts/${id}/preview`} className={buttonClass()}>Preview</a>}
+      // A plain link: opening a preview sets cookies, so it must never be prefetched.
+      aside={<a href={`/admin/posts/${id}/preview`} className={buttonClass({ variant: "secondary" })}>Preview</a>}
     >
       {query.done && DONE[query.done] && <Notice>{DONE[query.done]}</Notice>}
-      {query.error && <Notice kind="error">{messageFor(query.error)}</Notice>}
+      {query.error && <Refusal message={messageFor(query.error)} />}
       {theirs && !reuse && (
         <Notice>
           The content engine sent this version after {theirs.created_by_name} saved version {theirs.revision_no}. Nothing was lost:{" "}
-          <Link href={`/admin/posts/${id}?from=${theirs.revision_no}&to=${current.revision_no}`} className="underline underline-offset-4">compare them</Link> or{" "}
-          <Link href={`/admin/posts/${id}?use=${theirs.revision_no}`} className="underline underline-offset-4">go back to version {theirs.revision_no}</Link>.
+          <TextLink href={`/admin/posts/${id}?from=${theirs.revision_no}&to=${current.revision_no}`}>compare them</TextLink> or{" "}
+          <TextLink href={`/admin/posts/${id}?use=${theirs.revision_no}`}>go back to version {theirs.revision_no}</TextLink>.
         </Notice>
       )}
       {reusing && (
@@ -79,7 +81,7 @@ export default async function PostPage({ params, searchParams }: Props) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Panel title={`Version ${current.revision_no}`}>
           {post.status === "archived" ? (
-            <p className="text-sm">Restore this post to a draft to edit it.</p>
+            <p className="text-small">Restore this post to a draft to edit it.</p>
           ) : (
             <PostForm
               key={`${current.id}-${reuse?.id}`}
@@ -92,35 +94,35 @@ export default async function PostPage({ params, searchParams }: Props) {
             />
           )}
         </Panel>
-        <div className="space-y-6">
+        <div className="grid gap-6">
           <Panel title="Decision">
-            <div className="space-y-4 text-sm">
-              <p className="flex items-center gap-3"><Status status={post.status} /> Version {current.revision_no}</p>
+            <div className="grid gap-4 text-small">
+              <p className="flex items-center gap-3"><PostStatusBadge status={post.status} /> Version {current.revision_no}</p>
               {live && (
                 <p>
-                  <Link href={`/blog/${post.slug}`} className="underline underline-offset-4">Public page</Link> shows version {live.revision_no}
+                  <TextLink href={`/blog/${post.slug}`}>Public page</TextLink> shows version {live.revision_no}
                 </p>
               )}
               {post.status === "draft" && lastDecision?.decision === "sent_back" && (
                 <Notice>{lastDecision.decided_by_name} sent this back: {lastDecision.note}</Notice>
               )}
               {reusing ? (
-                <p>Save the text of version {reuse.revision_no} first, or <Link href={`/admin/posts/${id}`} className="underline underline-offset-4">return to version {current.revision_no}</Link>.</p>
+                <p>Save the text of version {reuse.revision_no} first, or <TextLink href={`/admin/posts/${id}`}>return to version {current.revision_no}</TextLink>.</p>
               ) : (
                 <Moves admin={admin} post={post} current={current} />
               )}
             </div>
           </Panel>
           <Panel title="Source">
-            <dl className="space-y-2 text-sm">
-              <div><dt className="opacity-70">Address</dt><dd className="break-all">/blog/{post.slug}</dd></div>
+            <dl className="grid gap-3 text-small">
+              <div><dt className="text-fg-subtle">Address</dt><dd className="break-all">/blog/{post.slug}</dd></div>
               <div>
-                <dt className="opacity-70">Came from</dt>
+                <dt className="text-fg-subtle">Came from</dt>
                 <dd>{{ engine: "Content engine", mdx: "Existing file", admin: "Written here" }[post.source]}</dd>
               </div>
               {post.redaction_report && (
                 <div>
-                  <dt className="opacity-70">Redaction check passed</dt>
+                  <dt className="text-fg-subtle">Redaction check passed</dt>
                   <dd>
                     {Object.entries(post.redaction_report.removed ?? {}).map(([kind, n]) => `${kind}: ${n}`).join(", ") || "Nothing had to be removed"}
                   </dd>
@@ -128,11 +130,11 @@ export default async function PostPage({ params, searchParams }: Props) {
               )}
               {post.evidence.length > 0 && (
                 <div>
-                  <dt className="opacity-70">Evidence</dt>
+                  <dt className="text-fg-subtle">Evidence</dt>
                   <dd>
                     <details>
                       <summary className="cursor-pointer">{post.evidence.length} source {post.evidence.length === 1 ? "session" : "sessions"}</summary>
-                      <ul className="mt-2 space-y-1 break-all font-mono text-xs">{post.evidence.map((e) => <li key={e}>{e}</li>)}</ul>
+                      <ul className="mt-2 grid gap-1 break-all font-mono text-meta">{post.evidence.map((e) => <li key={e}>{e}</li>)}</ul>
                     </details>
                   </dd>
                 </div>
@@ -143,36 +145,28 @@ export default async function PostPage({ params, searchParams }: Props) {
       </div>
       <Panel title="History">
         <form key={`${from?.revision_no}-${to.revision_no}`} method="get" className="mb-5 flex flex-wrap items-end gap-3">
-          <Field label="Compare version">
-            <select name="from" defaultValue={from?.revision_no} className={inputClass}>
-              {revisions.map((r) => <option key={r.id} value={r.revision_no}>{r.revision_no}</option>)}
-            </select>
-          </Field>
-          <Field label="with version">
-            <select name="to" defaultValue={to.revision_no} className={inputClass}>
-              {revisions.map((r) => <option key={r.id} value={r.revision_no}>{r.revision_no}</option>)}
-            </select>
-          </Field>
-          <Button>Compare</Button>
+          <Select label="Compare version" name="from" defaultValue={from?.revision_no} options={versions} />
+          <Select label="with version" name="to" defaultValue={to.revision_no} options={versions} />
+          <Button type="submit" variant="secondary" className="h-11">Compare</Button>
         </form>
         {from && from.id !== to.id ? (
           <div className="mb-6" data-testid="changes">
-            <p className="mb-3 text-sm">Version {from.revision_no} to version {to.revision_no}</p>
+            <p className="mb-3 text-small">Version {from.revision_no} to version {to.revision_no}</p>
             <Changes from={from} to={to} />
           </div>
         ) : (
-          <p className="mb-6 text-sm opacity-70">There is nothing to compare yet.</p>
+          <p className="mb-6 text-small text-fg-subtle">There is nothing to compare yet.</p>
         )}
-        <ol className="divide-y divide-[var(--border)] text-sm">
+        <ol className="divide-y divide-line text-small">
           {revisions.map((r) => (
             <li key={r.id} className="py-3">
               <span className="font-medium">Version {r.revision_no}</span> by {r.created_by_name}, <When at={r.created_at} />
               {r.id !== current.id && post.status !== "archived" && (
-                <> <Link href={`/admin/posts/${id}?use=${r.revision_no}`} className="underline underline-offset-4">Start from this version</Link></>
+                <> <TextLink href={`/admin/posts/${id}?use=${r.revision_no}`}>Start from this version</TextLink></>
               )}
               {r.change_note && <p>{r.change_note}</p>}
               {decisions.filter((d) => d.revision_id === r.id).map((d) => (
-                <p key={d.id} className="opacity-80">
+                <p key={d.id} className="text-fg-muted">
                   {d.decision === "approved" ? "Approved" : "Sent back"} by {d.decided_by_name}, <When at={d.decided_at} />{d.note && `: ${d.note}`}
                 </p>
               ))}
@@ -194,24 +188,24 @@ function Moves({ admin, post, current }: { admin: Admin; post: AdminPost; curren
       <input type="hidden" name="content_hash" value={current.content_hash} />
     </>
   );
-  const move = (action: string, label: string, kind?: "primary" | "danger") => (
+  const move = (action: string, label: string, variant: "primary" | "secondary" | "danger" = "secondary") => (
     <form action={movePost}>
       {hidden}
-      <Button kind={kind} name="action" value={action} className="w-full">{label}</Button>
+      <Button type="submit" variant={variant} name="action" value={action} className="w-full">{label}</Button>
     </form>
   );
   const isOwner = admin.role === "owner";
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3">
       {post.status === "draft" && move("submit", "Send to review", "primary")}
       {post.status === "archived" && move("restore", "Restore to draft")}
       {isOwner && post.status === "in_review" && move("approve", "Approve this version", "primary")}
       {isOwner && post.status === "approved" && move("publish", "Publish", "primary")}
       {isOwner && (post.status === "in_review" || post.status === "approved") && (
-        <form action={movePost} className="space-y-2">
+        <form action={movePost} className="grid gap-2">
           {hidden}
-          <Field label="Note for the author"><textarea name="note" rows={3} required maxLength={2000} className={inputClass} /></Field>
-          <Button name="action" value="send_back" className="w-full">Send back</Button>
+          <Textarea label="Note for the author" name="note" rows={3} required maxLength={2000} />
+          <Button type="submit" variant="secondary" name="action" value="send_back" className="w-full">Send back</Button>
         </form>
       )}
       {isOwner && post.live_revision_id && move("unpublish", "Unpublish", "danger")}

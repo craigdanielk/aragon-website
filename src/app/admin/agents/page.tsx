@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { ButtonLink, Card, TextLink } from "@/design/components";
 import { listAgents } from "@/lib/aragon/admin-db";
 import { requireAdmin } from "@/lib/aragon/session";
 import { Desk } from "../_components/desk";
-import { buttonClass } from "../_components/ui";
 
 export default async function AgentsPage() {
   const admin = await requireAdmin();
@@ -11,22 +10,22 @@ export default async function AgentsPage() {
     <Desk
       admin={admin}
       title="Agents"
-      aside={admin.role === "owner" && <Link href="/admin/agents/new" className={buttonClass()}>Add an agent</Link>}
+      aside={admin.role === "owner" && <ButtonLink href="/admin/agents/new" variant="secondary">Add an agent</ButtonLink>}
     >
-      <ul className="divide-y divide-[var(--border)] text-sm">
+      <Card as="ul" padding="none" className="divide-y divide-line px-4 text-small sm:px-6">
         {agents.map((agent) => (
           <li key={agent.slug} className="flex flex-wrap gap-x-4 gap-y-1 py-3">
             {admin.role === "owner" ? (
-              <Link href={`/admin/agents/${agent.slug}`} className="w-40 font-medium underline-offset-4 hover:underline">{agent.name}</Link>
+              <TextLink href={`/admin/agents/${agent.slug}`} variant="standalone" className="w-40">{agent.name}</TextLink>
             ) : (
               <span className="w-40 font-medium">{agent.name}</span>
             )}
-            <span className="min-w-0 flex-1 basis-60 opacity-80">{agent.role}</span>
-            <span>{agent.persona ? "Persona written" : "No persona yet"}</span>
-            {!agent.enabled && <span>Stories refused</span>}
+            <span className="min-w-0 flex-1 basis-60">{agent.role}</span>
+            <span className="text-fg-subtle">{agent.persona ? "Persona written" : "No persona yet"}</span>
+            {!agent.enabled && <span className="text-warning">Stories refused</span>}
           </li>
         ))}
-      </ul>
+      </Card>
     </Desk>
   );
 }

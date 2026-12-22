@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { ButtonLink, TextLink } from "@/design/components";
 import { listPosts, messageFor, type PostStatus } from "@/lib/aragon/admin-db";
 import { requireAdmin } from "@/lib/aragon/session";
 import { Desk } from "./_components/desk";
-import { buttonClass, Notice, Panel, Status, When } from "./_components/ui";
+import { Panel, PostStatusBadge, Refusal, When } from "./_components/ui";
 
 // What needs a decision comes first.
 const GROUPS: [string, PostStatus[], string][] = [
@@ -18,23 +18,23 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   const posts = await listPosts();
   return (
-    <Desk admin={admin} title="Posts" aside={<Link href="/admin/posts/new" className={buttonClass()}>Write a post</Link>}>
-      {error && <Notice kind="error">{messageFor(error)}</Notice>}
+    <Desk admin={admin} title="Posts" aside={<ButtonLink href="/admin/posts/new" variant="secondary">Write a post</ButtonLink>}>
+      {error && <Refusal message={messageFor(error)} />}
       {GROUPS.map(([title, statuses, empty]) => {
         const group = posts.filter((p) => statuses.includes(p.status));
         return (
           <Panel key={title} title={group.length ? `${title} (${group.length})` : title}>
-            {group.length === 0 && <p className="text-sm opacity-70">{empty}</p>}
-            <ul className="divide-y divide-[var(--border)]">
+            {group.length === 0 && <p className="text-small text-fg-subtle">{empty}</p>}
+            <ul className="divide-y divide-line">
               {group.map((post) => (
-                <li key={post.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
-                  <Link href={`/admin/posts/${post.id}`} className="min-w-0 flex-1 basis-72 font-medium underline-offset-4 hover:underline">
+                <li key={post.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-small text-fg-subtle">
+                  <TextLink href={`/admin/posts/${post.id}`} variant="standalone" className="min-w-0 flex-1 basis-72 text-body break-words">
                     {post.revision.title}
-                  </Link>
-                  <span className="opacity-70">{post.revision.agent_slug ?? "craig"}</span>
-                  <span className="opacity-70"><When at={post.updated_at} /></span>
+                  </TextLink>
+                  <span>{post.revision.agent_slug ?? "craig"}</span>
+                  <When at={post.updated_at} />
                   {post.live_revision_id && post.status !== "published" && <span>Earlier version is live</span>}
-                  <Status status={post.status} />
+                  <PostStatusBadge status={post.status} />
                 </li>
               ))}
             </ul>

@@ -11,7 +11,7 @@ const ALLOWED = [
   "src/design/tokens/",
 ];
 /** Reported, not failed, until these areas have moved onto the tokens. */
-const PENDING = ["src/app/admin/"];
+const PENDING = [];
 
 const PALETTE =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";

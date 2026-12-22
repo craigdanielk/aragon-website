@@ -1,19 +1,22 @@
 import { redirect } from "next/navigation";
+import { Card, Container } from "@/design/components";
 import { adminState } from "@/lib/aragon/session";
 import { LoginForm } from "../_components/login-form";
-import { Notice } from "../_components/ui";
+import { Refusal } from "../_components/ui";
 
 export default async function LoginPage() {
   const current = await adminState();
   if (current.state === "in") redirect("/admin");
   return (
-    <div className="mx-auto max-w-sm px-6 py-20">
-      <h1 className="mb-6 text-2xl font-semibold">Review desk</h1>
-      {current.state === "closed" ? (
-        <Notice kind="error">The review desk is closed. {current.reason}</Notice>
-      ) : (
-        <LoginForm />
-      )}
-    </div>
+    <Container className="grid justify-items-center py-14 sm:py-24">
+      <Card padding="lg" className="w-full max-w-md">
+        <h1 className="mb-6 text-title">Review desk</h1>
+        {current.state === "closed" ? (
+          <Refusal message={`The review desk is closed. ${current.reason}`} />
+        ) : (
+          <LoginForm />
+        )}
+      </Card>
+    </Container>
   );
 }
