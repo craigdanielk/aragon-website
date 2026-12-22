@@ -4,6 +4,8 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { diffLines } from "../../src/lib/aragon/diff.ts";
 import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
+import { cleanExcerpt } from "../../src/lib/excerpt.ts";
+import { jsonLd } from "../../src/lib/json-ld.ts";
 import { bodyProblems, parseStoryPackage } from "../../src/lib/aragon/story-package.ts";
 import { readJson } from "../../src/lib/server/request-guard.ts";
 import { fetchPublicPage, isPublicAddress } from "../../src/lib/server/safe-fetch.ts";
@@ -40,6 +42,8 @@ test("each broken field is named", () => {
   for (const input of [null, [], "x", 1]) assert.equal(parseStoryPackage(input).ok, false);
 });
 
+// The copy differs from the engine's file in one line: its $id is a plain name.
+// Set that aside when comparing the two.
 test("agrees with the content engine's schema", () => {
   const schema = JSON.parse(readFileSync(new URL("./story-package-v1.schema.json", import.meta.url), "utf8"));
   delete schema.$schema; // This version of ajv does not know the draft, only its keywords.
@@ -117,4 +121,15 @@ test("oversized and malformed bodies are refused", async () => {
     return result.ok ? 200 : result.status;
   };
   assert.deepEqual(await Promise.all(['{"a":1}', "{", "x".repeat(101)].map(status)), [200, 400, 413]);
+});
+
+test("page data cannot close its own script tag, and still reads back the same", () => {
+  const data = { headline: "</script><script>alert(1)</script><!-- a < b & c" };
+  assert.doesNotMatch(jsonLd(data), /</);
+  assert.deepEqual(JSON.parse(jsonLd(data)), data);
+});
+
+test("a cut-off excerpt ends at its last whole sentence", () => {
+  assert.equal(cleanExcerpt("It is whole."), "It is whole.");
+  assert.doesNotMatch(cleanExcerpt("The first sentence is long enough to stand alone. The second one was cut o..."), /cut o/);
 });
