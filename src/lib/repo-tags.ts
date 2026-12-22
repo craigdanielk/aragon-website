@@ -54,7 +54,9 @@ async function fetchFromSupabase(): Promise<TaggedRepo[]> {
     .from("artifacts")
     .select("title,status,notes,location,payload")
     .eq("artifact_type", "repo_ip_tag")
-    .order("title");
+    .order("title")
+    // A database that hangs must not hang the build.
+    .abortSignal(AbortSignal.timeout(5000));
 
   if (error || !data) return [];
 

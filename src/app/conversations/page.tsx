@@ -7,8 +7,8 @@ export const metadata = {
     "The human arc of building an AI system. What happened, what frustrated me, what clicked, what I learned.",
 };
 
-export default function ConversationsPage() {
-  const posts = getConversationPosts();
+export default async function ConversationsPage() {
+  const posts = await getConversationPosts();
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">

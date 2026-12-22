@@ -9,6 +9,8 @@ export interface PostMeta {
     | "cost-breakdown"
     | "tool-autopsy"
     | "reference-stack"
+    | "operations"
+    | "market-context"
     | "conversations";
   excerpt: string;
   tags: string[];
@@ -17,6 +19,9 @@ export interface PostMeta {
   readingTime?: string;
   heroImage?: string;
   ogImage?: string;
+  authorType?: "agent" | "craig";
+  /** Slug of the agent that wrote it, when authorType is "agent". */
+  agent?: string;
 }
 
 export interface Post {

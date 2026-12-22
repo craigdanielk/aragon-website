@@ -3,6 +3,8 @@ import path from "path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
 import type { PostMeta, Post } from "./types";
+import { loadPublished } from "./aragon/published";
+import { loadPreview } from "./aragon/preview";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -38,31 +40,49 @@ function getPostsFromDir(section: "blog" | "conversations"): Post[] {
       return { meta, content };
     })
     .filter((p) => p.meta.status === "published")
-    .sort(
-      (a, b) =>
-        new Date(b.meta.date).getTime() - new Date(a.meta.date).getTime()
-    );
+    .sort(newestFirst);
 }
 
-export function getBlogPosts(): Post[] {
-  return getPostsFromDir("blog");
+function newestFirst(a: Post, b: Post): number {
+  return new Date(b.meta.date).getTime() - new Date(a.meta.date).getTime();
 }
 
-export function getConversationPosts(): Post[] {
+/** Database posts and MDX files together. The database wins on a shared slug. */
+async function loadBlog(): Promise<{ posts: Post[]; known: boolean }> {
+  const { posts, retired, known } = await loadPublished();
+  const taken = new Set([...posts.map((p) => p.meta.slug), ...retired]);
+  const files = getPostsFromDir("blog").filter((p) => !taken.has(p.meta.slug));
+  return { posts: [...posts, ...files].sort(newestFirst), known };
+}
+
+export async function getBlogPosts(): Promise<Post[]> {
+  return (await loadBlog()).posts;
+}
+
+export async function getConversationPosts(): Promise<Post[]> {
   return getPostsFromDir("conversations");
 }
 
-export function getPostBySlug(
+export async function getPostBySlug(
   section: "blog" | "conversations",
   slug: string
-): Post | null {
-  const posts = getPostsFromDir(section);
-  return posts.find((p) => p.meta.slug === slug) || null;
+): Promise<Post | null> {
+  if (section === "conversations") {
+    return getPostsFromDir(section).find((p) => p.meta.slug === slug) || null;
+  }
+  const preview = await loadPreview(slug);
+  if (preview) return preview;
+
+  const { posts, known } = await loadBlog();
+  const post = posts.find((p) => p.meta.slug === slug);
+  if (post) return post;
+  // An outage is not a missing page: failing keeps the last good copy cached
+  // instead of replacing it with a 404.
+  if (!known) throw new Error("Content database unavailable");
+  return null;
 }
 
-export function getAllPosts(): Post[] {
-  return [...getBlogPosts(), ...getConversationPosts()].sort(
-    (a, b) =>
-      new Date(b.meta.date).getTime() - new Date(a.meta.date).getTime()
-  );
+export async function getAllPosts(): Promise<Post[]> {
+  const all = await Promise.all([getBlogPosts(), getConversationPosts()]);
+  return all.flat().sort(newestFirst);
 }

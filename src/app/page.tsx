@@ -10,8 +10,11 @@ import { AgentFleet } from "@/components/sections/agent-fleet";
 import { LatestBlog } from "@/components/sections/latest-blog";
 import { CtaSection } from "@/components/sections/cta";
 
-export default function Home() {
-  const blogPosts = getBlogPosts()
+// Publishing refreshes pages at once; this is the safety net.
+export const revalidate = 300;
+
+export default async function Home() {
+  const blogPosts = (await getBlogPosts())
     .slice(0, 3)
     .map((p) => p.meta);
 
