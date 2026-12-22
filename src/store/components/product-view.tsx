@@ -16,7 +16,6 @@ import { ToolMark } from "./tool-mark";
 const STORIES: Record<string, string> = {
   "north-star": "supabase-brief-queue-pattern",
   aurelix: "aurelix-skill-extraction-unlocking-a-pipeline",
-  aragon: "aragon-geo-strategy",
 };
 
 async function getStory(id: string) {

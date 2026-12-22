@@ -71,7 +71,7 @@ export function ItemCard({ item, sizes = WALL, priority, level = 3 }: ItemCardPr
     return (
       <article className={sheet}>
         <div className={cx(picture, "grid aspect-4/5 content-between bg-canvas p-4 sm:p-5")}>
-          <H className="relative text-body leading-[1.2] font-semibold tracking-[-0.025em] text-pretty sm:text-title sm:leading-[1.15]">
+          <H className="relative text-body leading-[1.2] font-semibold tracking-[-0.025em] text-pretty sm:text-title sm:leading-[1.15] lg:text-lead xl:text-title">
             <Link href={item.href} className="line-clamp-6">{item.name}</Link>
           </H>
           <span className="flex items-end justify-between gap-2">

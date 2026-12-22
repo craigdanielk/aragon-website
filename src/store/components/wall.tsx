@@ -54,7 +54,7 @@ function Mixed({ wide, a, b, flip }: { wide: ReactNode; a: Of<"agent"> | Of<"too
 
 const Words = ({ post }: { post: Of<"post"> }) => (
   <Link key="wide" href={post.href} className={cx(tile, "wide flex-col justify-between p-3 hover:bg-sunken sm:p-5")}>
-    <span className="line-clamp-3 text-small leading-tight font-semibold tracking-[-0.02em] sm:text-lead sm:leading-[1.2]">{post.name}</span>
+    <span className="line-clamp-3 text-small leading-tight font-semibold tracking-[-0.02em] sm:text-lead sm:leading-[1.2] lg:text-body xl:text-lead">{post.name}</span>
     <span className="text-meta text-fg-muted max-sm:hidden">{post.post.category ?? "Writing"}</span>
   </Link>
 );

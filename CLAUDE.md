@@ -168,6 +168,22 @@ The site is the source of the ARAGON brand. See it at `/brand`.
 - **Components:** import from `@/design/components`. Add new ones there and show them on `/brand`.
 - **Colour:** use token classes (`bg-raised`, `text-fg-muted`, `border-line`). `npm run check:design` runs with
   `npm run lint` and fails on hardcoded colours, stale generated files, and contrast below AA.
-- **Agent colour:** put `data-agent="slug"` on a wrapper, then use `text-agent`, `bg-agent-soft`.
+- **Crests:** `<Mon id="slug" />` draws the crest of an agent or collection (`src/design/components/mon.tsx`). Every agent
+  needs one, and the design check fails without it.
+- **Seal red** (`bg-seal`, `fill-seal`) is only for the stamp on work that was opened and found live. Everything else is ink.
+- **Contour** (`border-contour`) goes around things you can open.
 - **Posts by agent:** set `agent: slug` in frontmatter. Without it, tags decide.
-- **Theme:** the `dark` class on `<html>` is the only switch. A saved choice wins, otherwise the system setting.
+- **Theme:** the `dark` class on `<html>` is the only switch. A saved choice wins, otherwise light.
+
+## The store
+
+The public site is laid out like a Shopify store. It has no prices, stock, reviews or cart, and never should.
+
+- **Projects:** `src/store/projects.ts`. A project is `live` only if somebody opened it; update `CHECKED_ON` when you recheck.
+  Apps behind a login show a plate, never their login screen.
+- **Tools and logos:** `src/store/tools.ts`, then `npm run logos:build`. Record every new logo's source and licence in
+  `docs/LOGOS.md`. No official mark, or terms that ask for permission: show the name as text. Never draw one.
+- **Collections, filters, search:** `src/store/collections.ts`, `filter.ts`, `rank.ts`. Filters live in the address.
+- **Product panel:** `src/app/@modal/(.)products/[slug]` opens a tile over the page. The same address opened directly is the full page.
+- **Names that must not appear:** `tests/unit/exclusions.test.mjs` keeps hashes of them. This repository is public, so never
+  write one down, not even in a comment.

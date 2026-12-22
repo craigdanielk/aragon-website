@@ -118,7 +118,7 @@ function CompletionPanel({
         e.preventDefault();
         onSave(email, businessName);
       }}
-      className="grid gap-5 rounded-frame bg-raised p-6 shadow-raised sm:p-8"
+      className="grid gap-5 rounded-panel border border-contour bg-raised p-6 sm:p-8"
     >
       <div className="grid gap-1">
         <h2 className="text-title">Your assessment is ready</h2>

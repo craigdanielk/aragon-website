@@ -4,7 +4,7 @@ import { getPublicRepos } from "@/lib/repo-tags";
 import { GITHUB_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Open Source — ARAGON",
+  title: "Open source",
   description: "Public repositories by Craig Kunte. AI infrastructure, automation pipelines, and developer tools.",
 };
 

@@ -10,7 +10,7 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+// Not dynamicParams = false: after a publish refreshes the site, that turns these pages into 404s.
 export const generateStaticParams = () => toolIds.map((slug) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -51,7 +51,7 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
         </p>
       </div>
 
-      <div className="rounded-frame bg-raised p-6 shadow-raised sm:p-8 lg:mt-2">
+      <div className="rounded-panel border border-contour bg-raised p-6 sm:p-8 lg:mt-2">
         {status === "extracting" ? (
           <LoadingState label="Reading your website. This can take a little while." />
         ) : (

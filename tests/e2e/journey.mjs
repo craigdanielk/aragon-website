@@ -1,6 +1,7 @@
 // Import, edit, approve, publish, correct, unpublish, in a real browser against
 // a throwaway database; then once more with no database at all.
 //   POSTGREST_BIN=... PLAYWRIGHT=/path/to/playwright-core npm run test:e2e
+// CHROMIUM=/path/to/browser uses that browser instead of the one Playwright expects.
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -165,6 +166,7 @@ async function withDatabase(browser) {
       assert.match(await visitor.title(), /How an agent learned to wait/);
       for (const path of ["/", "/blog", "/blog?pillar=build-log", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog"]) assert.ok((await page$(path)).includes(slug), path);
       assert.ok(!(await page$("/blog?pillar=operations")).includes(slug));
+      for (const path of ["/api/search", "/search?q=learned+to+wait", "/collections/all"]) assert.ok((await page$(path)).includes(slug), path);
       await shot("public", visitor);
     });
 
@@ -264,7 +266,7 @@ async function withDatabase(browser) {
       await press("Unpublish");
       await says("Unpublished. The public page is gone.");
       assert.equal(await status(url), 404);
-      for (const path of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog"]) assert.ok(!(await page$(path)).includes(slug), path);
+      for (const path of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog", "/api/search", "/search?q=learned", "/collections/all"]) assert.ok(!(await page$(path)).includes(slug), path);
     });
 
     await step("existing files: import, retire and restore", async () => {
@@ -318,7 +320,65 @@ async function withDatabase(browser) {
       }
     });
 
-    if (SHOTS) await step("every page, both widths, both themes: no sideways scroll, no errors", async () => {
+    await step("pages with fixed addresses survive a publish", async () => {
+      for (const path of ["/tools/gsap", "/products/thuris", "/agents/sage", "/workflows/content-generation"]) assert.equal(await status(path), 200, path);
+    });
+
+    await step("the store: filters, search, the panel, and no JavaScript", async () => {
+      const shopper = await browser.newContext({ baseURL: SITE, colorScheme: "dark", viewport: { width: 1280, height: 900 } });
+      const s = await shopper.newPage();
+      const errors = [];
+      s.on("pageerror", (e) => errors.push(e.message));
+      await s.goto("/collections/all");
+      assert.equal(await s.evaluate(() => document.documentElement.classList.contains("dark")), false, "paper is the default");
+      const cards = s.locator("main article");
+      const all = await cards.count();
+      await s.getByLabel("Tool", { exact: true }).selectOption("supabase");
+      await s.waitForURL("**/collections/all?tool=supabase");
+      await s.waitForFunction((n) => document.querySelectorAll("main article").length < n, all);
+      await s.getByRole("button", { name: "Clear" }).click();
+      await s.waitForURL("**/collections/all");
+
+      await s.getByRole("link", { name: "Thuris" }).first().click();
+      const panel = s.getByRole("dialog");
+      await panel.getByRole("heading", { name: "Thuris" }).waitFor();
+      assert.match(s.url(), /\/products\/thuris$/);
+      await s.keyboard.press("Escape");
+      await s.waitForURL("**/collections/all");
+      await panel.waitFor({ state: "detached" });
+      // Following a link inside the panel must not leave it open over the next page.
+      await s.getByRole("link", { name: "Thuris" }).first().click();
+      await panel.getByRole("link", { name: "GSAP" }).click();
+      await s.waitForURL("**/tools/gsap");
+      await panel.waitFor({ state: "detached" });
+      assert.notEqual(await s.evaluate(() => document.documentElement.style.overflow), "hidden");
+
+      await s.getByRole("link", { name: "Search", exact: true }).click();
+      await panel.getByRole("searchbox").fill("fragrance");
+      await panel.getByRole("link", { name: /Thuris/ }).waitFor();
+      await s.keyboard.press("Enter");
+      await s.waitForURL("**/search?q=fragrance");
+      assert.equal(await cards.count(), 1);
+      assert.deepEqual(errors, []);
+      await shopper.close();
+
+      const plain = await (await browser.newContext({ baseURL: SITE, javaScriptEnabled: false })).newPage();
+      await plain.goto("/collections/all");
+      await plain.getByLabel("Tool", { exact: true }).selectOption("gsap");
+      await plain.getByRole("button", { name: "Apply" }).click();
+      assert.match(plain.url(), /tool=gsap/);
+      assert.ok((await plain.locator("main article").count()) < all);
+      await plain.goto("/products/thuris");
+      assert.equal(await plain.getByRole("link", { name: "Open live site" }).count(), 1);
+      await plain.close();
+
+      for (const [from, to] of [["/collections/writing", "/blog"], ["/collections/agents", "/agents"], ["/collections/tools", "/tools"]])
+        assert.equal((await fetch(SITE + from, { redirect: "manual" })).headers.get("location"), to);
+      for (const path of ["/collections/nope", "/products/nope", "/tools/nope"]) assert.equal(await status(path), 404, path);
+      for (const path of ["/collections/all?tool=nope&sort=1&type=__proto__", "/search?q=%00%25&q=2"]) assert.equal(await status(path), 200, path);
+    });
+
+    if (SHOTS) await step("every page, three widths, both themes: no sideways scroll, no errors", async () => {
       await p.goto(postUrl);
       for (const [button, message] of [["Restore to draft", "Restored to draft."], ["Send to review", "Sent to review."],
         ["Approve this version", "Approved. It is not public"], ["Publish", "Published. It is now public."]]) {
@@ -331,13 +391,15 @@ async function withDatabase(browser) {
       await p.getByLabel("Description").fill("A placeholder");
       await press("Add image");
       const tour = {
-        home: "/", blog: "/blog", agent: "/agents/sage", post: url, consultation: "/consultation", login: "/admin/login",
+        home: "/", collections: "/collections", collection: "/collections/clients", wall: "/collections/all", product: "/products/thuris", tools: "/tools", tool: "/tools/react", search: "/search?q=agent", about: "/about", blog: "/blog", agent: "/agents/sage", post: url, consultation: "/consultation", login: "/admin/login",
         "admin-posts": "/admin", "admin-new": "/admin/posts/new", "admin-post": postUrl, "admin-preview": `${postUrl}/preview`,
         "admin-agents": "/admin/agents", "admin-agent": "/admin/agents/sage", "admin-media": "/admin/media", "admin-activity": "/admin/activity",
       };
       const problems = [];
-      for (const colorScheme of ["light", "dark"]) for (const width of [1440, 390]) {
-        const seen = await browser.newContext({ baseURL: SITE, colorScheme, reducedMotion: "reduce", viewport: { width, height: 900 } });
+      for (const colorScheme of ["light", "dark"]) for (const width of [1440, 1024, 390]) {
+        // The visitor's own choice, against the opposite system setting: only the choice counts.
+        const seen = await browser.newContext({ baseURL: SITE, colorScheme: colorScheme === "dark" ? "light" : "dark", reducedMotion: "reduce", viewport: { width, height: 900 } });
+        await seen.addInitScript((t) => localStorage.setItem("theme", t), colorScheme);
         const tab = await seen.newPage();
         let at;
         tab.on("console", (m) => m.type() === "error" && problems.push(`${at}: ${m.text()}`));
@@ -394,7 +456,7 @@ async function withDatabase(browser) {
 
     await step("the database disappears while the site is running", async () => {
       stack.stop();
-      for (const path of ["/", "/blog", `/blog/${EXISTING}`, "/agents/sage", "/architecture", "/sitemap.xml"]) assert.equal(await status(path), 200, path);
+      for (const path of ["/", "/blog", `/blog/${EXISTING}`, "/agents/sage", "/architecture", "/sitemap.xml", "/collections/all", "/products/north-star", "/search?q=agent", "/tools"]) assert.equal(await status(path), 200, path);
       await p.goto("/admin");
       await says("The review desk is closed.");
       assert.equal((await post("/api/import/stories", story("while-down"), auth)).status, 503);
@@ -425,7 +487,7 @@ async function withoutDatabase() {
   }
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
   await withDatabase(browser);
   await withoutDatabase();

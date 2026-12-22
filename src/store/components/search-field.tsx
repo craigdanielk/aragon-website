@@ -13,7 +13,7 @@ export function SearchField(props: ComponentPropsWithRef<"input">) {
         placeholder="Project, post, agent or tool"
         maxLength={100}
         autoComplete="off"
-        className="h-12 w-full rounded-control border border-line-control bg-raised pr-4 pl-11 text-body placeholder:text-fg-subtle"
+        className="h-12 w-full rounded-control border border-line-control bg-raised pr-4 pl-11 text-body placeholder:text-fg-subtle [&::-webkit-search-cancel-button]:appearance-none"
         {...props}
       />
     </span>

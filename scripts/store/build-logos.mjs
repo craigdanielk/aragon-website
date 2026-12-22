@@ -44,7 +44,7 @@ ${rows.join("\n")}
 - **ChatGPT:** OpenAI's brand page says not to use the logo without permission or outside its terms. https://openai.com/brand/
 - **Lovable:** logo files are published, but the terms ask for permission before third parties use the branding. https://lovable.dev/brand
 - **Higgsfield:** no official brand kit found, only third-party logo libraries.
-- **Antigravity:** no published mark or terms found that cover this use.
+- **Antigravity:** not in simple-icons. Its brand terms were not checked, so it stays as text.
 `,
 };
 

@@ -17,8 +17,8 @@ type Of<K extends Item["kind"]> = Extract<Item, { kind: K }>;
 const pick = (ids: string[]) => ids.flatMap((id) => projectItems.filter((i): i is Of<"project"> => i.kind === "project" && i.id === id));
 
 const HERO = ["thuris", "champion-grip", "signal-engine"];
-const FEATURED = ["xago", "fireforge", "regenic", "optaeo"];
-const ON_THE_WALL = ["primids", "trend", "north-star", "aurelix-audit", "cinema", "x402", "aurelix", "reading-companion"];
+const FEATURED = ["xago", "fireforge", "regenic", "primids"];
+const ON_THE_WALL = ["optaeo", "trend", "north-star", "aurelix-audit", "cinema", "x402", "aurelix", "reading-companion"];
 
 function HeroPrint({ id, sizes, priority, className }: { id: string; sizes: string; priority?: boolean; className?: string }) {
   const p = getProject(id)!;

@@ -93,7 +93,7 @@ export const portfolioRepos: PortfolioRepo[] = [
   {
     name: "Project Ops",
     description:
-      "Plug-and-play project state management for AI-assisted development. Clone, init, delete — keeps agent workspaces clean and reproducible.",
+      "Plug-and-play project state management for AI-assisted development. Clone, init, delete. It keeps agent workspaces clean and reproducible.",
     category: "tooling",
     techStack: ["Bash", "Git", "CLI"],
     github: "https://github.com/craigdanielk/project-ops",

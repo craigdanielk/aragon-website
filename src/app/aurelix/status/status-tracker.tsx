@@ -93,7 +93,7 @@ export function StatusTracker({ briefId }: { briefId: string | null }) {
   return (
     <Container size="text" className="pb-24">
       <PageHeader size="heading" title="Build status" />
-      <div className="grid gap-5 rounded-frame bg-raised p-6 shadow-raised sm:p-8">
+      <div className="grid gap-5 rounded-panel border border-contour bg-raised p-6 sm:p-8">
         <Status state={status.state} className="text-lead font-semibold">{status.label}</Status>
         <p className="text-fg-muted">{brief.summary}</p>
         {brief.completed_at && <p className="text-small text-fg-subtle">Finished {formatDate(brief.completed_at.slice(0, 10))}</p>}

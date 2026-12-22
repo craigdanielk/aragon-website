@@ -44,11 +44,11 @@ export function FilterBar({ groups, summary }: { groups: FilterGroup[]; summary:
       className="flex flex-wrap items-center gap-x-2 gap-y-3 border-y border-contour py-3"
     >
       {groups.map((g) => (
-        <label key={g.name} className={cx("relative inline-flex items-center", g.name === "sort" && "sm:order-last")}>
-          <span className="sr-only">{g.label}</span>
+        <span key={g.name} className={cx("relative inline-flex items-center", g.name === "sort" && "sm:order-last")}>
           <select
             key={g.value}
             name={g.name}
+            aria-label={g.label}
             defaultValue={g.value}
             className={cx(
               "h-10 max-w-44 cursor-pointer appearance-none truncate rounded-control border bg-raised pr-8 pl-3 text-small text-fg transition-colors duration-quick hover:bg-sunken",
@@ -63,7 +63,7 @@ export function FilterBar({ groups, summary }: { groups: FilterGroup[]; summary:
           <svg viewBox="0 0 12 12" className="pointer-events-none absolute right-3 size-3 text-fg-muted" aria-hidden="true">
             <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-        </label>
+        </span>
       ))}
       <noscript>
         <button className="h-10 rounded-control bg-accent-fill px-4 text-small font-medium text-on-accent">Apply</button>
