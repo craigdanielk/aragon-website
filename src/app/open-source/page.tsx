@@ -20,28 +20,30 @@ export default async function OpenSourcePage() {
         The parts of the system you can read yourself.
         {unlicensed > 0 && ` ${unlicensed === repos.length ? "None of these has" : `${unlicensed} of these do not have`} a licence listed yet, so please ask before you reuse the code.`}
       </PageHeader>
-      {repos.length > 0 ? (
-        <ul className="divide-y divide-line border-y border-line">
-          {repos.map((repo) => (
-            <li key={repo.name} className="grid gap-x-12 gap-y-2 py-7 lg:grid-cols-[17rem_1fr_9rem]">
-              <h2 className="text-title">{repo.name}</h2>
-              <div className="grid content-start gap-2">
-                <p className="max-w-[62ch] text-fg-muted">{repo.description}</p>
-                <p className="text-small text-fg-subtle">{[repo.language, repo.license, repo.stars > 0 && `${repo.stars} stars`].filter(Boolean).join(", ")}</p>
-              </div>
-              {repo.githubUrl && (
-                <TextLink href={repo.githubUrl} variant="standalone" className="text-small lg:text-right">
-                  View on GitHub
-                </TextLink>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="Nothing listed right now">
-          <TextLink href={GITHUB_URL}>GitHub</TextLink> has whatever is public today.
-        </EmptyState>
-      )}
+      <div data-aurelix-section-key="repositories">
+        {repos.length > 0 ? (
+          <ul className="divide-y divide-line border-y border-line">
+            {repos.map((repo) => (
+              <li key={repo.name} className="grid gap-x-12 gap-y-2 py-7 lg:grid-cols-[17rem_1fr_9rem]">
+                <h2 className="text-title">{repo.name}</h2>
+                <div className="grid content-start gap-2">
+                  <p className="max-w-[62ch] text-fg-muted">{repo.description}</p>
+                  <p className="text-small text-fg-subtle">{[repo.language, repo.license, repo.stars > 0 && `${repo.stars} stars`].filter(Boolean).join(", ")}</p>
+                </div>
+                {repo.githubUrl && (
+                  <TextLink href={repo.githubUrl} variant="standalone" className="text-small lg:text-right">
+                    View on GitHub
+                  </TextLink>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="Nothing listed right now">
+            <TextLink href={GITHUB_URL}>GitHub</TextLink> has whatever is public today.
+          </EmptyState>
+        )}
+      </div>
     </Container>
   );
 }

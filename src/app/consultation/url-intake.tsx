@@ -40,7 +40,7 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
 
   return (
     <Container className="grid gap-x-16 gap-y-10 pt-12 pb-24 sm:pt-20 lg:grid-cols-[1.25fr_1fr]">
-      <div className="grid content-start gap-6">
+      <div data-aurelix-section-key="intro" className="grid content-start gap-6">
         <h1 className="max-w-[14ch] text-[2.5rem] leading-none font-[680] tracking-[-0.034em] sm:text-display">Tell me what is slowing you down</h1>
         <p className="max-w-[52ch] text-lead text-fg-muted">
           This is a conversation with an AI that asks the questions I would ask. It ends with a written assessment: what
@@ -51,7 +51,7 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
         </p>
       </div>
 
-      <div className="rounded-frame bg-raised p-6 shadow-raised sm:p-8 lg:mt-2">
+      <div data-aurelix-section-key="website-form" className="rounded-frame bg-raised p-6 shadow-raised sm:p-8 lg:mt-2">
         {status === "extracting" ? (
           <LoadingState label="Reading your website. This can take a little while." />
         ) : (

@@ -13,7 +13,9 @@ export default function BuildsPage() {
         Mostly the system behind this site, a few things it made, and one product for lawn bowlers. Where the code is
         public there is a link. Where it is not, you will have to take my word for it.
       </PageHeader>
-      <BuildsContent />
+      <div data-aurelix-section-key="builds">
+        <BuildsContent />
+      </div>
     </Container>
   );
 }

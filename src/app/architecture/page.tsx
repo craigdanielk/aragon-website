@@ -179,7 +179,7 @@ export default async function ArchitecturePage() {
         </nav>
 
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-16">
-          <section id="templatised-routes" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="templatised-routes" data-aurelix-section-key="templatised-routes" className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Templatised routes</h2>
               <p>
@@ -223,7 +223,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="magentic-mode" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="magentic-mode" data-aurelix-section-key="magentic-mode" className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Magentic mode</h2>
               <p>
@@ -265,7 +265,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="why-both" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="why-both" data-aurelix-section-key="why-both" className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Why both</h2>
               <p>Because they fail in different ways.</p>
@@ -289,7 +289,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="battlefield">
+          <section id="battlefield" data-aurelix-section-key="battlefield">
             <Prose>
               <h2>The Battlefield</h2>
               <p>
@@ -311,7 +311,7 @@ export default async function ArchitecturePage() {
         </div>
       </Container>
 
-      <section className="bg-sunken py-14 sm:py-20">
+      <section data-aurelix-section-key="related-posts" className="bg-sunken py-14 sm:py-20">
         <Container>
           <h2 className="text-title">Related posts</h2>
           <div className="max-w-[56rem] divide-y divide-line">

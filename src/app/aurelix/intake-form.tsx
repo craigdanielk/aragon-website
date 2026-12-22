@@ -121,7 +121,7 @@ export function IntakeForm() {
         check on it, and a preview link if the build works out.
       </PageHeader>
 
-      <form onSubmit={handleSubmit} className="grid gap-12">
+      <form data-aurelix-section-key="request-form" onSubmit={handleSubmit} className="grid gap-12">
         <fieldset className="grid gap-5">
           <legend className="mb-5 text-title">You</legend>
           <div className="grid gap-5 sm:grid-cols-2">

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Badge, Container, PostCard, PostMetaLine, Prose, TextLink, AgentArms } from "@/design/components";
 import { ArticleSchema } from "@/components/schema-org";
 import { PostRenderer } from "@/components/post-renderer";
-import { getAllPosts, getPostAgent, toCard } from "@/lib/content";
+import { getAllPosts, getPostAgent, getReadNext, toCard } from "@/lib/content";
 import type { Post } from "@/lib/types";
 
 /** One post, for both /blog and /conversations. */
@@ -10,17 +10,12 @@ export async function PostArticle({ post }: { post: Post }) {
   const { meta, content } = post;
   const card = toCard(meta);
   const agent = getPostAgent(meta);
-  const siblings = (await getAllPosts()).filter((p) => p.meta.section === meta.section && p.meta.slug !== meta.slug);
-  const related = [
-    ...siblings.filter((p) => agent && getPostAgent(p.meta)?.slug === agent.slug),
-    ...siblings.filter((p) => p.meta.pillar === meta.pillar),
-  ];
-  const next = [...new Map(related.map((p) => [p.meta.slug, p])).values()].slice(0, 3);
+  const next = getReadNext(meta, await getAllPosts());
   const index = meta.section === "blog" ? { href: "/blog", label: "All posts" } : { href: "/conversations", label: "All conversations" };
 
   return (
     <>
-      <article>
+      <article data-aurelix-section-key="post">
         <ArticleSchema post={meta} content={content} url={`/${meta.section}/${meta.slug}`} />
         <Container size="text">
           <header className="grid gap-6 pt-12 pb-10 sm:pt-20 sm:pb-12">
@@ -63,7 +58,7 @@ export async function PostArticle({ post }: { post: Post }) {
         </Container>
       </article>
       {next.length > 0 && (
-        <section className="bg-sunken py-12 sm:py-16">
+        <section data-aurelix-section-key="read-next" className="bg-sunken py-12 sm:py-16">
           <Container size="text">
             <h2 className="text-title">Read next</h2>
             <div className="divide-y divide-line">

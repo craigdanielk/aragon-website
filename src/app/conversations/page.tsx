@@ -15,17 +15,19 @@ export default async function ConversationsPage() {
       <PageHeader title="Conversations with Claude">
         The human side of building an AI system. What happened, what frustrated me, what clicked, and what I learned.
       </PageHeader>
-      {posts.length > 0 ? (
-        <div className="divide-y divide-line">
-          {posts.map((post) => (
-            <PostCard key={post.meta.slug} post={toCard(post.meta)} headingLevel={2} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState title="None published yet" action={<ButtonLink href="/blog" variant="secondary">Read the blog instead</ButtonLink>}>
-          There have been plenty of conversations. None of them are edited enough to put here.
-        </EmptyState>
-      )}
+      <div data-aurelix-section-key="posts">
+        {posts.length > 0 ? (
+          <div className="divide-y divide-line">
+            {posts.map((post) => (
+              <PostCard key={post.meta.slug} post={toCard(post.meta)} headingLevel={2} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="None published yet" action={<ButtonLink href="/blog" variant="secondary">Read the blog instead</ButtonLink>}>
+            There have been plenty of conversations. None of them are edited enough to put here.
+          </EmptyState>
+        )}
+      </div>
     </Container>
   );
 }

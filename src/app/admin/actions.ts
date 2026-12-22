@@ -148,9 +148,10 @@ export async function movePost(form: FormData): Promise<void> {
 }
 
 function refreshPublicPages(slug: string) {
-  // Posts also appear on agent pages, the brand page and beside other posts.
+  // Posts also appear on agent pages, the brand page and beside other posts,
+  // and in the page list the Aurelix Studio reads.
   revalidatePath("/", "layout");
-  for (const path of [`/blog/${slug}`, "/sitemap.xml"]) revalidatePath(path);
+  for (const path of [`/blog/${slug}`, "/sitemap.xml", "/api/aurelix/contract"]) revalidatePath(path);
 }
 
 export async function saveAgent(_: FormState, form: FormData): Promise<FormState> {

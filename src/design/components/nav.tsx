@@ -29,6 +29,7 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
 
   return (
     <header
+      data-aurelix-section-key="site-header"
       className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm"
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !open) return;

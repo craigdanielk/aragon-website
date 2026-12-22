@@ -110,6 +110,17 @@ export async function getPostsForAgent(slug: string): Promise<Post[]> {
   return [...own, ...tagged];
 }
 
+/** Up to three posts to read after this one: same agent first, then same subject. */
+export function getReadNext(meta: PostMeta, all: Post[]): Post[] {
+  const agent = getPostAgent(meta);
+  const siblings = all.filter((p) => p.meta.section === meta.section && p.meta.slug !== meta.slug);
+  const related = [
+    ...siblings.filter((p) => agent && getPostAgent(p.meta)?.slug === agent.slug),
+    ...siblings.filter((p) => p.meta.pillar === meta.pillar),
+  ];
+  return [...new Set(related)].slice(0, 3);
+}
+
 /** The shape PostCard takes. */
 export function toCard(meta: PostMeta) {
   const agent = getPostAgent(meta);

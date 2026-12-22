@@ -31,7 +31,7 @@ export function AgentsContent({ agents }: { agents: Agent[] }) {
       </PageHeader>
       <div className="grid gap-x-6 gap-y-16 sm:gap-y-20 lg:grid-cols-5">
         {groups.map((g) => (
-          <section key={g.title} className={SPAN[g.agents.length] ?? "lg:col-span-5"}>
+          <section key={g.title} data-aurelix-section-key={g.title.toLowerCase().replace(" ", "-")} className={SPAN[g.agents.length] ?? "lg:col-span-5"}>
             <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 className="text-title">{g.title}</h2>
               <p className="text-fg-muted">{g.intro}</p>

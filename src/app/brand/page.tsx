@@ -67,7 +67,7 @@ export default async function BrandPage() {
         </nav>
       </Container>
 
-      <div id="logo" className="bg-signal text-on-signal">
+      <div id="logo" data-aurelix-section-key="logo" className="bg-signal text-on-signal">
         <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr]">
           <svg viewBox="0 0 32 37" className="mx-auto w-44 sm:w-64" role="img" aria-label="The ARAGON mark: a shield with four upright bars">
             <path d={SHIELD} className="fill-on-signal" />
@@ -83,7 +83,7 @@ export default async function BrandPage() {
         </Container>
       </div>
 
-      <Section>
+      <Section sectionKey="logo-versions">
         <div className="grid gap-4 md:grid-cols-3">
           <div className="grid h-44 place-items-center rounded-panel bg-raised shadow-raised"><Logo className="text-title" /></div>
           <div className="grid h-44 place-items-center rounded-panel bg-raised shadow-raised"><Logo mono className="text-title" /></div>
