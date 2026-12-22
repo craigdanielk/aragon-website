@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { PostMeta } from "@/lib/types";
 
 interface SchemaOrgProps {
@@ -7,7 +8,7 @@ interface SchemaOrgProps {
 }
 
 // JSON-LD Schema.org markup for GEO optimization.
-// Content is sourced from our own MDX frontmatter (trusted), not user input.
+// jsonLd() escapes the values, so titles from a database are safe here too.
 export function ArticleSchema({ post, url }: SchemaOrgProps) {
   const schema = {
     "@context": "https://schema.org",
@@ -28,7 +29,7 @@ export function ArticleSchema({ post, url }: SchemaOrgProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
     />
   );
 }
@@ -54,7 +55,7 @@ export function FAQSchema({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
     />
   );
 }

@@ -1,264 +1,148 @@
-"use client";
-
 import Link from "next/link";
-import { RevealOnScroll } from "@/components/motion";
-import { getAgentByName } from "@/lib/agents";
-import type { Agent } from "@/lib/agents";
-import { getPublicSupabaseClient } from "@/lib/supabase-public";
-import { useEffect, useState } from "react";
+import { AgentArms, AgentChip, AgentPortrait, Badge, ButtonLink, Container, EmptyState, PostCard, TextLink, agentArms } from "@/design/components";
+import { agents, resolveAgents, type Agent } from "@/lib/agents";
+import { getPostsForAgent, toCard } from "@/lib/content";
+import { workflows } from "@/lib/workflows";
 
-function AgentIcon({ name, color }: { name: string; color: string }) {
-  const letter = name.charAt(0);
-  return (
-    <svg
-      width="72"
-      height="72"
-      viewBox="0 0 72 72"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="36" cy="36" r="34" stroke={color} strokeWidth="2" fill="none" />
-      <circle cx="36" cy="36" r="28" fill={color} fillOpacity="0.12" />
-      <text
-        x="36"
-        y="36"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill={color}
-        fontSize="28"
-        fontWeight="700"
-        fontFamily="monospace"
-      >
-        {letter}
-      </text>
-    </svg>
-  );
-}
-
-function StatusBadge({ status }: { status: Agent["status"] }) {
-  const styles = {
-    operational:
-      "bg-[var(--accent-green-glow)] text-[var(--accent-green)] border-[var(--accent-green)]/20",
-    beta: "bg-yellow-500/10 text-yellow-400 border-yellow-400/20",
-    stub: "bg-neutral-500/10 text-neutral-400 border-neutral-500/20",
-  };
-  const labels = {
-    operational: "Operational",
-    beta: "Beta",
-    stub: "Stub",
-  };
-  return (
-    <span
-      className={`text-xs font-mono px-2 py-0.5 rounded border ${styles[status]}`}
-    >
-      {labels[status]}
-    </span>
-  );
-}
-
-function ConnectionLink({ name }: { name: string }) {
-  const agent = getAgentByName(name);
-  if (!agent) {
-    return (
-      <span className="text-xs font-mono px-2 py-1 rounded bg-[var(--surface)] text-neutral-400 border border-[var(--border)]">
-        {name}
-      </span>
-    );
-  }
-  return (
-    <Link
-      href={`/agents/${agent.slug}`}
-      className="text-xs font-mono px-2 py-1 rounded bg-[var(--surface)] border border-[var(--border)] transition-colors hover:border-neutral-500"
-      style={{ color: agent.color }}
-    >
-      {name}
-    </Link>
-  );
-}
-
-interface ArtifactPost {
-  id: string;
-  title: string;
-  created_at: string;
-  brief_id: string;
-}
-
-function RecentArtifacts({ agentName }: { agentName: string }) {
-  const [posts, setPosts] = useState<ArtifactPost[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchArtifacts() {
-      try {
-        const supabase = getPublicSupabaseClient();
-        const { data, error } = await supabase
-          .from("artifacts")
-          .select("id,title,created_at,brief_id")
-          .eq("agent", agentName)
-          .order("created_at", { ascending: false })
-          .limit(5);
-
-        if (!error && data) {
-          setPosts(data as ArtifactPost[]);
-        }
-      } catch {
-        // Silently fail — artifacts are supplemental
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchArtifacts();
-  }, [agentName]);
-
-  if (loading) {
-    return (
-      <div className="text-sm text-neutral-500 font-mono animate-pulse">
-        Loading artifacts...
-      </div>
-    );
-  }
-
-  if (posts.length === 0) return null;
-
+function Neighbours({ title, names, none }: { title: string; names: string[]; none: string }) {
   return (
     <div>
-      <h3 className="text-lg font-bold text-neutral-100 mb-4 font-mono">
-        Recent Artifacts
-      </h3>
-      <div className="space-y-3">
-        {posts.map((post) => (
-          <div
-            key={post.id}
-            className="p-3 rounded bg-[var(--surface)] border border-[var(--border)] text-sm"
-          >
-            <p className="text-neutral-200 font-medium">{post.title}</p>
-            <div className="flex gap-3 mt-1 text-xs text-neutral-500 font-mono">
-              <span>{new Date(post.created_at).toLocaleDateString()}</span>
-              {post.brief_id && <span>BRIEF: {post.brief_id}</span>}
-            </div>
-          </div>
-        ))}
-      </div>
+      <h3 className="mb-2 font-semibold">{title}</h3>
+      {names.length ? (
+        <ul className="flex flex-wrap gap-x-4">
+          {resolveAgents(names).map((a) => (
+            <li key={a.name}>
+              <AgentChip slug={a.slug} name={a.name} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-fg-muted">{none}</p>
+      )}
     </div>
   );
 }
 
-export function AgentDetail({ agent }: { agent: Agent }) {
+export async function AgentDetail({ agent }: { agent: Agent }) {
+  const posts = await getPostsForAgent(agent.slug);
+  const jobs = workflows.filter((w) => w.agents.some((a) => a.name === agent.name));
+  const i = agents.indexOf(agent);
+  const previous = agents[(i - 1 + agents.length) % agents.length];
+  const next = agents[(i + 1) % agents.length];
+  const blazon = agentArms[agent.slug]?.blazon;
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-20">
-      {/* Back link */}
-      <RevealOnScroll>
-        <Link
-          href="/agents"
-          className="text-sm text-neutral-500 hover:text-neutral-300 transition-colors font-mono mb-8 inline-block"
-        >
-          &larr; All Agents
-        </Link>
-
-        {/* Header */}
-        <div className="flex items-start gap-5 mb-8">
-          <AgentIcon name={agent.name} color={agent.color} />
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-4xl md:text-5xl font-bold text-neutral-100 font-mono">
-                {agent.name}
-              </h1>
-              <StatusBadge status={agent.status} />
+    <div data-agent={agent.slug}>
+      <header className="bg-agent-soft">
+        <Container className="grid gap-x-16 lg:grid-cols-[1.35fr_1fr]">
+          <div className="grid content-center gap-6 pt-10 pb-8 lg:py-20">
+            <TextLink href="/agents" variant="quiet" className="justify-self-start text-small">
+              All agents
+            </TextLink>
+            <div className="grid gap-2">
+              <h1 className="text-[2.5rem] leading-none font-[720] tracking-[-0.02em] break-words sm:text-display">{agent.name}</h1>
+              <p className="flex flex-wrap items-center gap-3 text-lead font-medium text-agent">
+                {agent.role}
+                {agent.status !== "operational" && <Badge tone="warning">{agent.status === "beta" ? "Beta" : "Not built yet"}</Badge>}
+              </p>
             </div>
-            <p className="text-lg text-neutral-400">{agent.role}</p>
+            <blockquote className="max-w-[24ch] font-serif text-[1.75rem] leading-[1.25] italic sm:text-heading sm:leading-[1.2] sm:font-normal">
+              {agent.voice}
+            </blockquote>
           </div>
+          <div className="mx-auto w-full max-w-[19rem] self-end sm:max-w-[22rem] lg:max-w-none">
+            <AgentPortrait slug={agent.slug} label={agent.name} className="w-full" />
+          </div>
+        </Container>
+      </header>
+
+      <Container className="grid gap-x-16 gap-y-12 py-14 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid content-start gap-12">
+          <section>
+            <h2 className="mb-4 text-title">In its own words</h2>
+            <p className="max-w-[60ch] font-serif text-[1.375rem] leading-[1.6]">{agent.soul}</p>
+          </section>
+          <section>
+            <h2 className="mb-4 text-title">What it is for</h2>
+            <p className="max-w-[62ch] text-fg-muted">{agent.description}</p>
+          </section>
         </div>
-
-        {/* Description */}
-        <p className="text-base text-neutral-300 leading-relaxed mb-12 max-w-3xl">
-          {agent.description}
-        </p>
-      </RevealOnScroll>
-
-      <div className="grid md:grid-cols-2 gap-8 mb-12">
-        {/* Capabilities */}
-        <RevealOnScroll delay={0.1}>
-          <div className="p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]">
-            <h3 className="text-lg font-bold text-neutral-100 mb-4 font-mono">
-              Capabilities
-            </h3>
-            <ul className="space-y-2">
-              {agent.capabilities.map((cap) => (
-                <li
-                  key={cap}
-                  className="text-sm text-neutral-400 flex items-start gap-2"
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
-                    style={{ backgroundColor: agent.color }}
-                  />
-                  {cap}
+        <div className="grid content-start gap-8">
+          <section>
+            <h2 className="mb-3 text-title">Can do</h2>
+            <ul className="divide-y divide-line">
+              {agent.capabilities.map((c) => (
+                <li key={c} className="py-2">
+                  {c}
                 </li>
               ))}
             </ul>
-          </div>
-        </RevealOnScroll>
-
-        {/* Connections */}
-        <RevealOnScroll delay={0.2}>
-          <div className="p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]">
-            <h3 className="text-lg font-bold text-neutral-100 mb-4 font-mono">
-              Connections
-            </h3>
-
-            {agent.calls.length > 0 && (
-              <div className="mb-4">
-                <p className="text-xs text-neutral-500 font-mono mb-2 uppercase tracking-wider">
-                  Calls
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {agent.calls.map((name) => (
-                    <ConnectionLink key={name} name={name} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {agent.called_by.length > 0 && (
-              <div>
-                <p className="text-xs text-neutral-500 font-mono mb-2 uppercase tracking-wider">
-                  Called By
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {agent.called_by.map((name) => (
-                    <ConnectionLink key={name} name={name} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {agent.calls.length === 0 && agent.called_by.length === 0 && (
-              <p className="text-sm text-neutral-500">No direct connections.</p>
-            )}
-          </div>
-        </RevealOnScroll>
-      </div>
-
-      {/* Soul */}
-      <RevealOnScroll delay={0.3}>
-        <div className="p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] mb-12">
-          <h3 className="text-lg font-bold text-neutral-100 mb-4 font-mono">
-            Soul
-          </h3>
-          <blockquote
-            className="text-sm text-neutral-300 leading-relaxed italic border-l-2 pl-4"
-            style={{ borderColor: agent.color }}
-          >
-            {agent.soul}
-          </blockquote>
+          </section>
+          <Neighbours title="Takes work from" names={agent.called_by} none="Nobody. It starts things." />
+          <Neighbours title="Hands work to" names={agent.calls} none="Nobody. The work ends here." />
+          {jobs.length > 0 && (
+            <div>
+              <h3 className="mb-2 font-semibold">Works on</h3>
+              <ul>
+                {jobs.map((w) => (
+                  <li key={w.slug} className="py-1">
+                    <TextLink href={`/workflows/${w.slug}`}>{w.name}</TextLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {blazon && (
+            <p className="text-small text-fg-subtle">
+              Arms: {blazon}.
+            </p>
+          )}
         </div>
-      </RevealOnScroll>
+      </Container>
 
-      {/* Recent Artifacts from Supabase */}
-      <RevealOnScroll delay={0.4}>
-        <RecentArtifacts agentName={agent.name} />
-      </RevealOnScroll>
+      <section className="bg-sunken py-14 sm:py-20">
+        <Container>
+          <h2 className="mb-2 text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">Posts about {agent.name}</h2>
+          {posts.length > 0 ? (
+            <div className="max-w-[56rem] divide-y divide-line">
+              {posts.map((p) => (
+                <PostCard key={p.meta.slug} post={{ ...toCard(p.meta), agent: undefined }} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Nobody has written about this one yet"
+              className="mt-6 bg-raised"
+              action={
+                <ButtonLink href="/blog" variant="secondary">
+                  Read the other posts
+                </ButtonLink>
+              }
+            >
+              Usually that means it has been behaving.
+            </EmptyState>
+          )}
+        </Container>
+      </section>
+
+      <nav aria-label="More agents">
+        <Container className="flex justify-between gap-4 py-8">
+          {[previous, next].map((a, side) => (
+            <Link
+              key={a.slug}
+              href={`/agents/${a.slug}`}
+              data-agent={a.slug}
+              className={`flex items-center gap-3 rounded-control py-2 text-small hover:underline ${side ? "flex-row-reverse text-right" : ""}`}
+            >
+              <AgentArms slug={a.slug} className="h-10 w-auto" />
+              <span className="grid">
+                <span className="text-fg-subtle">{side ? "Next" : "Previous"}</span>
+                <span className="font-semibold">{a.name}</span>
+              </span>
+            </Link>
+          ))}
+        </Container>
+      </nav>
     </div>
   );
 }

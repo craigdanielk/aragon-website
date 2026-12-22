@@ -1,125 +1,49 @@
-"use client";
-
-import Link from "next/link";
-import {
-  RevealOnScroll,
-  StaggerChildren,
-  StaggerItem,
-  HoverLift,
-} from "@/components/motion";
+import { AgentCard, Container, PageHeader } from "@/design/components";
 import type { Agent } from "@/lib/agents";
 
-function StatusDot({ status }: { status: Agent["status"] }) {
-  const colors = {
-    operational: "bg-green-500",
-    beta: "bg-yellow-500",
-    stub: "bg-neutral-500",
-  };
-  const labels = {
-    operational: "Operational",
-    beta: "Beta",
-    stub: "Stub",
-  };
-  return (
-    <span className="flex items-center gap-1.5 text-xs font-mono">
-      <span
-        className={`w-2 h-2 rounded-full ${colors[status]}`}
-        aria-hidden="true"
-      />
-      <span className="text-neutral-400">{labels[status]}</span>
-    </span>
-  );
-}
+/** Grouped by job. Anything not listed lands in the last group, so a new agent never goes missing. */
+const GROUPS = [
+  { title: "Deciding", intro: "What happens next, in what order, and who gets it.", slugs: ["sovereign", "prism", "forge", "compass", "planner"] },
+  { title: "Doing", intro: "The part you can point at afterwards.", slugs: ["executor", "aragon", "kira", "deliver", "scribe"] },
+  { title: "Knowing", intro: "Finding things out, and not forgetting them.", slugs: ["lore", "atlas", "sage", "recon"] },
+  { title: "Checking", intro: "Saying no, or at least saying something.", slugs: ["verify", "heartbeat", "pulse"] },
+  { title: "Special duties", intro: "Only when asked.", slugs: ["meta-sovereign", "sovereign-r17"] },
+];
 
-function AgentIcon({ name, color }: { name: string; color: string }) {
-  const letter = name.charAt(0);
-  return (
-    <svg
-      width="48"
-      height="48"
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="24" cy="24" r="22" stroke={color} strokeWidth="2" fill="none" />
-      <circle cx="24" cy="24" r="18" fill={color} fillOpacity="0.12" />
-      <text
-        x="24"
-        y="24"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill={color}
-        fontSize="18"
-        fontWeight="700"
-        fontFamily="monospace"
-      >
-        {letter}
-      </text>
-    </svg>
-  );
-}
+/** Small groups share a row of five. */
+const SPAN: Record<number, string> = { 2: "lg:col-span-2", 3: "lg:col-span-3" };
 
 export function AgentsContent({ agents }: { agents: Agent[] }) {
-  const operational = agents.filter((a) => a.status === "operational");
-  const beta = agents.filter((a) => a.status === "beta");
-  const stub = agents.filter((a) => a.status === "stub");
-  const sorted = [...operational, ...beta, ...stub];
+  const listed = new Set(GROUPS.flatMap((g) => g.slugs));
+  const groups = GROUPS.map((g, i) => ({
+    ...g,
+    agents: [
+      ...g.slugs.flatMap((slug) => agents.find((a) => a.slug === slug) ?? []),
+      ...(i === GROUPS.length - 1 ? agents.filter((a) => !listed.has(a.slug)) : []),
+    ],
+  }));
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-20">
-      <RevealOnScroll>
-        <h1 className="text-5xl md:text-6xl font-bold text-neutral-100 mb-4">
-          Agents
-        </h1>
-        <p className="text-lg text-neutral-400 mb-6 max-w-2xl">
-          The {agents.length} AI agents powering the ARAGON system. Each agent has a defined
-          role, capabilities, and connections to other agents. Together they form
-          a self-coordinating workforce.
-        </p>
-        <div className="flex gap-6 mb-16 text-sm font-mono text-neutral-500">
-          <span>
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-1.5" />
-            {operational.length} operational
-          </span>
-          <span>
-            <span className="inline-block w-2 h-2 rounded-full bg-yellow-500 mr-1.5" />
-            {beta.length} beta
-          </span>
-          <span>
-            <span className="inline-block w-2 h-2 rounded-full bg-neutral-500 mr-1.5" />
-            {stub.length} stub
-          </span>
-        </div>
-      </RevealOnScroll>
-
-      <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {sorted.map((agent) => (
-          <StaggerItem key={agent.slug}>
-            <HoverLift liftPx={3}>
-              <Link
-                href={`/agents/${agent.slug}`}
-                className="block p-5 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-neutral-600 transition-colors h-full"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <AgentIcon name={agent.name} color={agent.color} />
-                  <StatusDot status={agent.status} />
-                </div>
-
-                <h2 className="text-lg font-bold text-neutral-100 font-mono mb-1">
-                  {agent.name}
-                </h2>
-                <p className="text-sm text-neutral-400 mb-3">{agent.role}</p>
-
-                <div className="flex items-center gap-3 text-xs text-neutral-500 font-mono">
-                  <span>{agent.capabilities.length} capabilities</span>
-                  <span className="text-neutral-700">|</span>
-                  <span>{agent.calls.length + agent.called_by.length} connections</span>
-                </div>
-              </Link>
-            </HoverLift>
-          </StaggerItem>
+    <Container className="pb-24">
+      <PageHeader title="The crew">
+        {agents.length} agents, each with one job and its own coat of arms. Heraldry was invented so you could tell who
+        was who inside identical armour, which turns out to be the same problem.
+      </PageHeader>
+      <div className="grid gap-x-6 gap-y-16 sm:gap-y-20 lg:grid-cols-5">
+        {groups.map((g) => (
+          <section key={g.title} className={SPAN[g.agents.length] ?? "lg:col-span-5"}>
+            <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 className="text-title">{g.title}</h2>
+              <p className="text-fg-muted">{g.intro}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
+              {g.agents.map((agent) => (
+                <AgentCard key={agent.slug} agent={agent} note={agent.status === "beta" ? "Beta" : undefined} />
+              ))}
+            </div>
+          </section>
         ))}
-      </StaggerChildren>
-    </div>
+      </div>
+    </Container>
   );
 }

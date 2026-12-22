@@ -34,7 +34,7 @@ const pillars = [
 export function ContentPillars() {
   return (
     <section className="max-w-5xl mx-auto px-6 py-20">
-      <h2 className="text-3xl font-semibold text-neutral-100 mb-10">
+      <h2 className="text-3xl font-semibold text-fg mb-10">
         Content Pillars
       </h2>
       <StaggerChildren className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -43,12 +43,12 @@ export function ContentPillars() {
             <HoverLift>
               <Link
                 href={p.href}
-                className="block p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--accent-blue)] transition-colors h-full"
+                className="block p-6 rounded-lg bg-raised border border-line hover:border-accent-fill transition-colors h-full"
               >
-                <h3 className="text-xl font-semibold text-neutral-100 mb-2">
+                <h3 className="text-xl font-semibold text-fg mb-2">
                   {p.title}
                 </h3>
-                <p className="text-sm text-neutral-500 leading-relaxed">
+                <p className="text-sm text-fg-muted leading-relaxed">
                   {p.description}
                 </p>
               </Link>

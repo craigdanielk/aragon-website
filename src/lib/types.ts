@@ -14,14 +14,14 @@ export interface PostMeta {
     | "conversations";
   excerpt: string;
   tags: string[];
+  /** Slug of the agent this post is by or about. */
+  agent?: string;
   win?: boolean;
   status: "draft" | "published";
   readingTime?: string;
   heroImage?: string;
   ogImage?: string;
   authorType?: "agent" | "craig";
-  /** Slug of the agent that wrote it, when authorType is "agent". */
-  agent?: string;
 }
 
 export interface Post {
@@ -35,4 +35,11 @@ export const PILLARS = [
   { id: "cost-breakdown", label: "Cost Breakdown" },
   { id: "tool-autopsy", label: "Tool Autopsy" },
   { id: "reference-stack", label: "Reference Stack" },
+  { id: "operations", label: "Operations" },
+  { id: "market-context", label: "Market Context" },
 ] as const;
+
+export function pillarLabel(id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  return PILLARS.find((p) => p.id === id)?.label ?? id.replace(/-/g, " ");
+}

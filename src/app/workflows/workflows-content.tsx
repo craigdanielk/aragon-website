@@ -1,76 +1,36 @@
-"use client";
-
 import Link from "next/link";
-import { RevealOnScroll, StaggerChildren, StaggerItem, HoverLift } from "@/components/motion";
-import { WorkflowDiagram } from "./workflow-diagram";
-import { WorkflowStatsCompact } from "./workflow-stats";
+import { AgentArms, Container, PageHeader } from "@/design/components";
 import type { Workflow } from "@/lib/workflows";
 
 export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
   return (
-    <div className="max-w-5xl mx-auto px-6 py-20">
-      <RevealOnScroll>
-        <h1 className="text-5xl md:text-6xl font-bold text-neutral-100 mb-4">
-          Workflows
-        </h1>
-        <p className="text-lg text-neutral-400 mb-16 max-w-2xl">
-          Live execution pipelines powering the agent army. Each workflow
-          coordinates multiple agents and skills to produce real output. Stats
-          are sourced from production data.
-        </p>
-      </RevealOnScroll>
-
-      <StaggerChildren className="grid gap-6">
-        {workflows.map((workflow) => (
-          <StaggerItem key={workflow.slug}>
-            <HoverLift liftPx={3}>
+    <Container className="pb-24">
+      <PageHeader title="Workflows">
+        {workflows.length} routes that work takes through the crew. These describe how each one is designed to run. How
+        it actually ran is what the blog is for.
+      </PageHeader>
+      <ul className="divide-y divide-line border-y border-line">
+        {workflows.map((w) => (
+          <li key={w.slug} className="group relative grid gap-x-12 gap-y-4 py-8 lg:grid-cols-[1fr_1.5fr_auto] lg:items-start">
+            <h2 className="text-title">
               <Link
-                href={`/workflows/${workflow.slug}`}
-                className="block p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-neutral-600 transition-colors"
+                href={`/workflows/${w.slug}`}
+                className="decoration-accent decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
               >
-                {/* Diagram thumbnail */}
-                <div className="mb-4 pb-4 border-b border-[var(--border)]">
-                  <WorkflowDiagram
-                    nodes={workflow.diagramNodes}
-                    edges={workflow.diagramEdges}
-                    compact
-                  />
-                </div>
-
-                {/* Header */}
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <h2 className="text-xl font-bold text-neutral-100 font-mono">
-                    {workflow.name}
-                  </h2>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--accent-green-glow)] text-[var(--accent-green)] border border-[var(--accent-green)]/20 shrink-0">
-                    Active
-                  </span>
-                </div>
-
-                {/* Summary */}
-                <p className="text-sm text-neutral-400 leading-relaxed mb-4 line-clamp-2">
-                  {workflow.summary}
-                </p>
-
-                {/* Agent badges */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {workflow.agents.map((agent) => (
-                    <span
-                      key={agent.name}
-                      className="text-xs font-mono px-2 py-1 rounded bg-[var(--surface)] text-[var(--accent-green)] border border-[var(--border)]"
-                    >
-                      {agent.name}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Compact stats */}
-                <WorkflowStatsCompact workflow={workflow} />
+                {w.name}
               </Link>
-            </HoverLift>
-          </StaggerItem>
+            </h2>
+            <p className="max-w-[62ch] text-fg-muted">{w.summary}</p>
+            <ul className="flex gap-2" aria-label="Agents involved">
+              {w.agents.map((a) => (
+                <li key={a.name}>
+                  <AgentArms slug={a.href.split("/").pop() ?? ""} label={a.name} className="h-12 w-auto" />
+                </li>
+              ))}
+            </ul>
+          </li>
         ))}
-      </StaggerChildren>
-    </div>
+      </ul>
+    </Container>
   );
 }
