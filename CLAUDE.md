@@ -7,7 +7,6 @@ Personal/agency website for ARAGON — Craig's content pipeline and AI consultin
 - Next.js 16 (App Router) with TypeScript
 - React 19, Tailwind CSS 4
 - MDX for blog/content (gray-matter, remark-gfm, rehype-highlight)
-- Framer Motion for animations
 - Deployed on Vercel
 
 ## How to Run
@@ -20,7 +19,8 @@ npm run lint     # eslint
 
 ## Key Files
 - `src/app/` — App Router pages: about, blog, builds, consultation, architecture, conversations, api
-- `src/components/` — UI components (nav, footer, hero-background, motion, post-card, sections/)
+- `src/design/` — Design tokens and component library (see Design system below)
+- `src/components/` — Site-specific pieces built from the library (crew line-up, post article)
 - `src/lib/` — Shared utilities
 - `content/blog/` — Blog posts (MDX/markdown with frontmatter)
 - `content/conversations/` — Conversation content
