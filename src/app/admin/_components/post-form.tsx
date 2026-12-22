@@ -22,6 +22,8 @@ export interface PostFormValues {
 interface Props {
   formToken: string;
   values: PostFormValues;
+  /** What to start from when it is not the saved version. */
+  start?: PostFormValues;
   agents: { slug: string; name: string }[];
   images: { location: string; alt: string }[];
   /** Absent when writing a new post. */
@@ -38,10 +40,10 @@ const STREAMS = [
   ["debug_solutions", "Debug solutions"], ["industry_analysis", "Industry analysis"],
 ];
 
-export function PostForm({ formToken, values, agents, images, post }: Props) {
+export function PostForm({ formToken, values, start, agents, images, post }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(post ? savePost : createPost, {});
   // Held here so that a refused save never loses what was typed.
-  const [form, setForm] = useState(values);
+  const [form, setForm] = useState(start ?? values);
   const dirty = (Object.keys(values) as (keyof PostFormValues)[]).some((k) => form[k] !== values[k]);
 
   useEffect(() => {

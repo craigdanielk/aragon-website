@@ -179,6 +179,26 @@ async function withDatabase(browser) {
     });
 
     const postUrl = p.url().split("?")[0];
+    await step("a changed story from the engine waits for review; the earlier version is one click away", async () => {
+      const changed = story(slug, { title: "The engine's second thoughts" });
+      assert.deepEqual(await post("/api/import/stories", changed, auth), { status: 200, body: { result: "updated", slug, status: "in_review" } });
+      assert.match(await page$(url), /learned patience/);
+      await p.goto(postUrl);
+      await says("Nothing was lost");
+      await p.getByRole("link", { name: /^go back to version/ }).click();
+      await says("The form holds the text of version");
+      assert.equal(await p.getByLabel("Title").inputValue(), "How an agent learned patience");
+      assert.equal(await p.getByRole("button", { name: "Approve this version" }).count(), 0);
+      await shot("engine-update");
+      await press("Save new version");
+      await says("New version saved.");
+      await press("Approve this version");
+      await says("Approved. It is not public");
+      await press("Publish");
+      await says("Published. It is now public.");
+      assert.match(await page$(url), /learned patience/);
+    });
+
     await step("forged, stolen and out-of-role requests are refused", async () => {
       await p.evaluate(() => { document.querySelector('button[value="unpublish"]').form.elements.form_token.value = "forged"; });
       await press("Unpublish");

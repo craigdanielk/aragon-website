@@ -7,7 +7,7 @@ import { formToken, requireAdmin, type Admin } from "@/lib/aragon/session";
 import { movePost } from "../../actions";
 import { Changes } from "../../_components/changes";
 import { Desk } from "../../_components/desk";
-import { PostForm } from "../../_components/post-form";
+import { PostForm, type PostFormValues } from "../../_components/post-form";
 import { Button, buttonClass, Field, inputClass, Notice, Panel, Status, When } from "../../_components/ui";
 
 const DONE: Record<string, string> = {
@@ -22,9 +22,17 @@ const DONE: Record<string, string> = {
   restore: "Restored to draft.",
 };
 
+const ENGINE = "content engine";
+
+const toValues = (r: Revision): PostFormValues => ({
+  title: r.title, excerpt: r.excerpt, pillar: r.pillar, tags: r.tags.join(", "), author_type: r.author_type,
+  agent: r.agent_slug ?? "", stream: r.stream ?? "", body: r.body, hero_image: r.hero_image ?? "",
+  og_image: r.og_image ?? "", win: r.win, post_date: r.post_date ?? "",
+});
+
 interface Props {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ done?: string; error?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ done?: string; error?: string; from?: string; to?: string; use?: string }>;
 }
 
 export default async function PostPage({ params, searchParams }: Props) {
@@ -45,6 +53,10 @@ export default async function PostPage({ params, searchParams }: Props) {
   const to = at(query.to) ?? current;
   const from = at(query.from) ?? (live && live.id !== current.id ? live : revisions.find((r) => r.revision_no === to.revision_no - 1));
   const lastDecision = decisions[0];
+  const reuse = at(query.use);
+  const reusing = reuse && reuse.id !== current.id && post.status !== "archived";
+  // The engine sent something newer than the version a person last saved.
+  const theirs = current.created_by_name === ENGINE ? revisions.find((r) => r.created_by_name !== ENGINE) : undefined;
 
   return (
     <Desk
@@ -54,23 +66,29 @@ export default async function PostPage({ params, searchParams }: Props) {
     >
       {query.done && DONE[query.done] && <Notice>{DONE[query.done]}</Notice>}
       {query.error && <Notice kind="error">{messageFor(query.error)}</Notice>}
+      {theirs && !reuse && (
+        <Notice>
+          The content engine sent this version after {theirs.created_by_name} saved version {theirs.revision_no}. Nothing was lost:{" "}
+          <Link href={`/admin/posts/${id}?from=${theirs.revision_no}&to=${current.revision_no}`} className="underline underline-offset-4">compare them</Link> or{" "}
+          <Link href={`/admin/posts/${id}?use=${theirs.revision_no}`} className="underline underline-offset-4">go back to version {theirs.revision_no}</Link>.
+        </Notice>
+      )}
+      {reusing && (
+        <Notice>The form holds the text of version {reuse.revision_no}. Save to make it the current version.</Notice>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Panel title={`Version ${current.revision_no}`}>
           {post.status === "archived" ? (
             <p className="text-sm">Restore this post to a draft to edit it.</p>
           ) : (
             <PostForm
-              key={current.id}
+              key={`${current.id}-${reuse?.id}`}
               formToken={formToken(admin.token)}
               agents={agents}
               images={images}
               post={{ id, revisionId: current.id, resetsReview: post.status === "approved" || post.status === "published" }}
-              values={{
-                title: current.title, excerpt: current.excerpt, pillar: current.pillar, tags: current.tags.join(", "),
-                author_type: current.author_type, agent: current.agent_slug ?? "", stream: current.stream ?? "",
-                body: current.body, hero_image: current.hero_image ?? "", og_image: current.og_image ?? "",
-                win: current.win, post_date: current.post_date ?? "",
-              }}
+              values={toValues(current)}
+              start={reuse && toValues(reuse)}
             />
           )}
         </Panel>
@@ -86,7 +104,11 @@ export default async function PostPage({ params, searchParams }: Props) {
               {post.status === "draft" && lastDecision?.decision === "sent_back" && (
                 <Notice>{lastDecision.decided_by_name} sent this back: {lastDecision.note}</Notice>
               )}
-              <Moves admin={admin} post={post} current={current} />
+              {reusing ? (
+                <p>Save the text of version {reuse.revision_no} first, or <Link href={`/admin/posts/${id}`} className="underline underline-offset-4">return to version {current.revision_no}</Link>.</p>
+              ) : (
+                <Moves admin={admin} post={post} current={current} />
+              )}
             </div>
           </Panel>
           <Panel title="Source">
@@ -145,6 +167,9 @@ export default async function PostPage({ params, searchParams }: Props) {
           {revisions.map((r) => (
             <li key={r.id} className="py-3">
               <span className="font-medium">Version {r.revision_no}</span> by {r.created_by_name}, <When at={r.created_at} />
+              {r.id !== current.id && post.status !== "archived" && (
+                <> <Link href={`/admin/posts/${id}?use=${r.revision_no}`} className="underline underline-offset-4">Start from this version</Link></>
+              )}
               {r.change_note && <p>{r.change_note}</p>}
               {decisions.filter((d) => d.revision_id === r.id).map((d) => (
                 <p key={d.id} className="opacity-80">
