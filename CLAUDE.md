@@ -41,7 +41,8 @@ npm run lint     # eslint
 
 ## Aurelix Studio
 The Studio (`https://aurelix-board.vercel.app`) shows every public page of this site on one canvas.
-- `src/lib/aurelix/contract.ts` lists the pages and their sections, served at `/api/aurelix/contract`. A new page or section goes there and gets a matching `data-aurelix-section-key` (or `sectionKey` on `Section`/`Container`); `npm run test:e2e` compares the two
+- `src/lib/site-pages.ts` lists every public page once, with its sections. The sitemap and the Studio's page list (`/api/aurelix/contract`) both come from it
+- To add a page: add its entry there, and put `{...studioSection("key")}` on each section, in the same order. `Section` with an `id` and `PageHeader` (key `intro`) mark themselves. `npm test` fails if a page has no entry; `npm run test:e2e` compares the sections with the real page
 - `src/lib/aurelix/bridge.ts` reports size and sections to the Studio. It starts only when the page directly around this one is the Studio
 - `next.config.ts` lets only this site and the Studio frame public pages, and nobody frame `/admin`
 - `tools/source-tagger.cjs` marks elements with their source line under `next dev`, never in a build

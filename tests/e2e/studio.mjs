@@ -79,7 +79,7 @@ export async function studioChecks({ browser, site, step, shots, published }) {
             if (JSON.stringify(listed) !== JSON.stringify(drawn)) problems.push(`${at}: listed ${listed}, drawn ${drawn}`);
             for (const s of geometry.sections) if (!(s.width > 0 && s.height > 0 && s.y + s.height <= geometry.height + 1)) problems.push(`${at}: ${s.sectionKey} has a bad box`);
           }
-          if (shots && job.width === 1440 && ["home", "agent-sage", "blog", "consultation"].includes(job.slug)) await page.screenshot({ path: `${shots}/studio-${job.slug}.png`, fullPage: true });
+          if (shots && job.width === 1440 && ["home", "agents--sage", "blog", "consultation"].includes(job.slug)) await page.screenshot({ path: `${shots}/studio-${job.slug}.png`, fullPage: true });
           await page.close();
         }
       };
@@ -154,6 +154,7 @@ export async function studioChecks({ browser, site, step, shots, published }) {
       assert.deepEqual(await frame.evaluate(() => [document.documentElement.style.cursor, document.documentElement.dataset.framed]), ["", undefined]);
       const control = await open(STUDIO, "/about");
       await control.waitForFunction(() => got.length, undefined, { timeout: 10_000 });
+      await context.unrouteAll({ behavior: "ignoreErrors" }); // Prefetches may still be on their way.
     });
   } finally {
     await context.close();

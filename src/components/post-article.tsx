@@ -4,6 +4,7 @@ import { ArticleSchema } from "@/components/schema-org";
 import { PostRenderer } from "@/components/post-renderer";
 import { getAllPosts, getPostAgent, getReadNext, toCard } from "@/lib/content";
 import type { Post } from "@/lib/types";
+import { studioSection } from "@/lib/aurelix/section";
 
 /** One post, for both /blog and /conversations. */
 export async function PostArticle({ post }: { post: Post }) {
@@ -15,7 +16,7 @@ export async function PostArticle({ post }: { post: Post }) {
 
   return (
     <>
-      <article data-aurelix-section-key="post">
+      <article {...studioSection("post")}>
         <ArticleSchema post={meta} content={content} url={`/${meta.section}/${meta.slug}`} />
         <Container size="text">
           <header className="grid gap-6 pt-12 pb-10 sm:pt-20 sm:pb-12">
@@ -58,7 +59,7 @@ export async function PostArticle({ post }: { post: Post }) {
         </Container>
       </article>
       {next.length > 0 && (
-        <section data-aurelix-section-key="read-next" className="bg-sunken py-12 sm:py-16">
+        <section {...studioSection("read-next")} className="bg-sunken py-12 sm:py-16">
           <Container size="text">
             <h2 className="text-title">Read next</h2>
             <div className="divide-y divide-line">

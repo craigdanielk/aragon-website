@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container, EmptyState, PageHeader, TextLink } from "@/design/components";
 import { getPublicRepos } from "@/lib/repo-tags";
 import { GITHUB_URL } from "@/lib/site";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata: Metadata = {
   title: "Open Source — ARAGON",
@@ -20,7 +21,7 @@ export default async function OpenSourcePage() {
         The parts of the system you can read yourself.
         {unlicensed > 0 && ` ${unlicensed === repos.length ? "None of these has" : `${unlicensed} of these do not have`} a licence listed yet, so please ask before you reuse the code.`}
       </PageHeader>
-      <div data-aurelix-section-key="repositories">
+      <div {...studioSection("repositories")}>
         {repos.length > 0 ? (
           <ul className="divide-y divide-line border-y border-line">
             {repos.map((repo) => (

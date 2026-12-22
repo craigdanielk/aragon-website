@@ -1,6 +1,7 @@
 import { getBlogPosts, toCard } from "@/lib/content";
 import { ButtonLink, Container, EmptyState, FilterLinks, PageHeader, PostCard } from "@/design/components";
 import { PILLARS } from "@/lib/types";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   searchParams: Promise<{ pillar?: string }>;
@@ -44,7 +45,7 @@ export default async function BlogPage({ searchParams }: Props) {
         ]}
       />
 
-      <div data-aurelix-section-key="posts">
+      <div {...studioSection("posts")}>
         {filtered.length > 0 ? (
           <div className="mt-10 grid gap-12">
             {[...months].map(([month, group]) => (

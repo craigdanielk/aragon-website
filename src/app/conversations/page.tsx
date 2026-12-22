@@ -1,5 +1,6 @@
 import { getConversationPosts, toCard } from "@/lib/content";
 import { ButtonLink, Container, EmptyState, PageHeader, PostCard } from "@/design/components";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata = {
   title: "Conversations with Claude",
@@ -15,7 +16,7 @@ export default async function ConversationsPage() {
       <PageHeader title="Conversations with Claude">
         The human side of building an AI system. What happened, what frustrated me, what clicked, and what I learned.
       </PageHeader>
-      <div data-aurelix-section-key="posts">
+      <div {...studioSection("posts")}>
         {posts.length > 0 ? (
           <div className="divide-y divide-line">
             {posts.map((post) => (

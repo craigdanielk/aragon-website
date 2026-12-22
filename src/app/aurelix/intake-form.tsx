@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Checkbox, Container, ErrorState, Input, PageHeader, Select, Textarea } from "@/design/components";
+import { studioSection } from "@/lib/aurelix/section";
 
 const INDUSTRY_PRESETS = [
   { value: "ecommerce", label: "E-commerce (General)" },
@@ -121,7 +122,7 @@ export function IntakeForm() {
         check on it, and a preview link if the build works out.
       </PageHeader>
 
-      <form data-aurelix-section-key="request-form" onSubmit={handleSubmit} className="grid gap-12">
+      <form {...studioSection("request-form")} onSubmit={handleSubmit} className="grid gap-12">
         <fieldset className="grid gap-5">
           <legend className="mb-5 text-title">You</legend>
           <div className="grid gap-5 sm:grid-cols-2">
