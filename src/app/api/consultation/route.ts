@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
+import { clip, isEmail, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
@@ -20,7 +21,28 @@ interface IntakeData {
 
 export async function POST(request: Request) {
   try {
-    const body: IntakeData = await request.json();
+    if (isForeignOrigin(request)) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
+    if (isRateLimited(request, "consultation", 10)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+    const read = await readJson(request, 32 * 1024);
+    if (!read.ok) {
+      return NextResponse.json({ error: read.error }, { status: read.status });
+    }
+    const raw = (read.value ?? {}) as Partial<Record<keyof IntakeData, unknown>>;
+    const body: IntakeData = {
+      name: clip(raw.name, 200),
+      email: isEmail(raw.email) ? raw.email : "",
+      projectType: clip(raw.projectType, 100),
+      description: clip(raw.description, 8000),
+      timeline: clip(raw.timeline, 200),
+      budget: clip(raw.budget, 200),
+    };
 
     if (!body.name || !body.email || !body.projectType || !body.description) {
       return NextResponse.json(
@@ -156,11 +178,7 @@ async function persistConsultation(
   try {
     const supabase = getSupabaseClient();
     if (!supabase) {
-      console.log("Consultation intake (no Supabase):", {
-        email: body.email,
-        name: body.name,
-        projectType: body.projectType,
-      });
+      console.error("Consultation intake was not saved: database not configured");
       return;
     }
 

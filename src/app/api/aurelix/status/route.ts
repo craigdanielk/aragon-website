@@ -1,56 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPublicSupabaseClient } from "@/lib/supabase-public";
+import { getSupabaseClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Progress of one build request, for whoever holds its unguessable link. */
 export async function GET(request: NextRequest) {
-  try {
-    const briefId = request.nextUrl.searchParams.get("id");
+  const id = request.nextUrl.searchParams.get("id") ?? "";
+  if (!id) return NextResponse.json({ error: "Missing brief id parameter" }, { status: 400 });
+  const notFound = NextResponse.json({ error: "Brief not found" }, { status: 404 });
+  if (!UUID.test(id)) return notFound;
 
-    if (!briefId) {
-      return NextResponse.json(
-        { error: "Missing brief id parameter" },
-        { status: 400 }
-      );
-    }
-
-    const supabase = getPublicSupabaseClient();
-
-    const { data, error } = await supabase
-      .from("briefs")
-      .select("id, name, status, summary, payload, completed_at")
-      .eq("id", briefId)
-      .single();
-
-    if (error || !data) {
-      return NextResponse.json(
-        { error: "Brief not found" },
-        { status: 404 }
-      );
-    }
-
-    const response: Record<string, unknown> = {
-      id: data.id,
-      name: data.name,
-      status: data.status,
-      summary: data.summary,
-    };
-
-    // Include preview URL if completed and available in payload
-    if (data.status === "COMPLETED" && data.payload) {
-      const payload = typeof data.payload === "string"
-        ? JSON.parse(data.payload)
-        : data.payload;
-      response.preview_url = payload?.preview_url || payload?.deployed_url || null;
-      response.completed_at = data.completed_at;
-    }
-
-    return NextResponse.json(response);
-  } catch (error) {
-    console.error("Aurelix status error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch status" },
-      { status: 500 }
-    );
+  const supabase = getSupabaseClient();
+  if (!supabase) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+  const { data, error } = await supabase
+    .from("phase0_intakes")
+    .select("id, status")
+    .eq("id", id)
+    .eq("proposal->>source", "aurelix-intake")
+    .maybeSingle();
+  if (error) {
+    console.error("Aurelix status error:", error.code, error.message);
+    return NextResponse.json({ error: "Failed to fetch status" }, { status: 500 });
   }
+  if (!data) return notFound;
+  return NextResponse.json({
+    id: data.id,
+    name: "Aurelix build request",
+    status: data.status === "new" ? "QUEUED" : "CLAIMED",
+    summary: "We have your request and will email you when there is something to see.",
+  });
 }

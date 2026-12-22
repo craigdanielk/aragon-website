@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
+import { clip, isEmail, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
 
 interface SaveRequest {
   businessName: string;
@@ -12,9 +13,22 @@ interface SaveRequest {
 
 export async function POST(request: Request) {
   try {
-    const body: SaveRequest = await request.json();
+    if (isForeignOrigin(request)) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
+    if (isRateLimited(request, "phase0-save", 10)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+    const read = await readJson(request, 512 * 1024);
+    if (!read.ok) {
+      return NextResponse.json({ error: read.error }, { status: read.status });
+    }
+    const body = (read.value ?? {}) as SaveRequest;
 
-    if (!body.contactEmail || !body.conversationHistory) {
+    if (!isEmail(body.contactEmail) || !Array.isArray(body.conversationHistory)) {
       return NextResponse.json(
         { error: "Email and conversation history required" },
         { status: 400 }
@@ -25,18 +39,14 @@ export async function POST(request: Request) {
 
     if (!supabase) {
       // If Supabase is not configured, log and return success anyway
-      console.log("Phase0 intake (no Supabase):", {
-        businessName: body.businessName,
-        contactEmail: body.contactEmail,
-        messageCount: body.conversationHistory.length,
-      });
+      console.error("Phase0 intake was not saved: database not configured");
       return NextResponse.json({ saved: true, id: null });
     }
 
     const { data, error } = await supabase
       .from("phase0_intakes")
       .insert({
-        business_name: body.businessName || null,
+        business_name: clip(body.businessName, 200) || null,
         contact_email: body.contactEmail,
         conversation_history: body.conversationHistory,
         apqc_map: body.apqcMap || null,
@@ -56,10 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Send notification email to Craig (simple fetch to a webhook or log)
-    console.log(
-      `[Phase0 Notification] New intake from ${body.contactEmail} — ${body.businessName || "Unknown business"}`
-    );
+    console.log(`[Phase0 Notification] New intake ${data.id}`);
 
     return NextResponse.json({ saved: true, id: data.id });
   } catch (error) {
