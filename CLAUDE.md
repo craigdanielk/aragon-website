@@ -36,7 +36,7 @@ npm run lint     # eslint
 - `POST /api/import/stories` — story packages from the content engine, always saved as drafts
 - Settings: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ARAGON_IMPORT_SECRET` (32+ characters)
 - `node scripts/create-admin.mjs` prints the SQL for an account; `node scripts/import-mdx.mjs` moves the MDX posts (dry run by default)
-- Tests: `npm test`, `npm run test:db` (needs local Postgres tools), `npm run test:e2e` (also PostgREST and Playwright)
+- Tests: `npm test`, `npm run test:db` (needs local Postgres tools), `npm run test:e2e` (also PostgREST and Playwright; ports 4312-4316, or five from `ARAGON_TEST_PORT`)
 - Do not commit drafts to `content/blog`: this repository is public
 
 ## Aurelix Studio
