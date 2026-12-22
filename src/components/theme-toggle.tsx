@@ -8,7 +8,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="w-8 h-8 flex items-center justify-center text-neutral-500 hover:text-neutral-300 transition-colors"
+      className="w-8 h-8 flex items-center justify-center text-fg-muted hover:text-fg transition-colors"
       aria-label="Toggle theme"
     >
       {theme === "dark" ? (

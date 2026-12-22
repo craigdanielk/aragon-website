@@ -19,16 +19,16 @@ export function FeaturedWorkflows({
     <section className="max-w-5xl mx-auto px-6 py-24">
       <div className="flex items-end justify-between mb-12">
         <div>
-          <p className="text-xs font-mono text-[var(--accent-green)] uppercase tracking-widest mb-3">
+          <p className="text-xs font-mono text-accent uppercase tracking-widest mb-3">
             Featured Workflows
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-neutral-100">
+          <h2 className="text-3xl md:text-4xl font-bold text-fg">
             Production execution pipelines
           </h2>
         </div>
         <Link
           href="/workflows"
-          className="hidden md:block text-base text-[var(--accent-blue-hover)] hover:text-[var(--accent-blue)] transition-colors"
+          className="hidden md:block text-base text-accent hover:text-accent transition-colors"
         >
           View all &rarr;
         </Link>
@@ -40,18 +40,18 @@ export function FeaturedWorkflows({
             <HoverLift liftPx={3}>
               <Link
                 href={`/workflows/${workflow.slug}`}
-                className="block p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-neutral-600 transition-colors h-full"
+                className="block p-6 rounded-lg bg-raised border border-line hover:border-line-strong transition-colors h-full"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-neutral-100 font-mono">
+                  <h3 className="text-lg font-bold text-fg font-mono">
                     {workflow.name}
                   </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--accent-green-glow)] text-[var(--accent-green)] border border-[var(--accent-green)]/20 shrink-0">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20 shrink-0">
                     Active
                   </span>
                 </div>
 
-                <p className="text-sm text-neutral-400 leading-relaxed mb-4 line-clamp-3">
+                <p className="text-sm text-fg leading-relaxed mb-4 line-clamp-3">
                   {workflow.summary}
                 </p>
 
@@ -59,14 +59,14 @@ export function FeaturedWorkflows({
                   {workflow.agents.map((agent) => (
                     <span
                       key={agent.name}
-                      className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--accent-green)] border border-[var(--border)]"
+                      className="text-xs font-mono px-2 py-0.5 rounded bg-sunken text-accent border border-line"
                     >
                       {agent.name}
                     </span>
                   ))}
                 </div>
 
-                <div className="text-xs font-mono text-neutral-500">
+                <div className="text-xs font-mono text-fg-muted">
                   {workflow.skills.length} skills &middot;{" "}
                   {workflow.diagramNodes.length} nodes
                 </div>
@@ -79,7 +79,7 @@ export function FeaturedWorkflows({
       <div className="md:hidden mt-8 text-center">
         <Link
           href="/workflows"
-          className="text-base text-[var(--accent-blue-hover)] hover:text-[var(--accent-blue)] transition-colors"
+          className="text-base text-accent hover:text-accent transition-colors"
         >
           View all workflows &rarr;
         </Link>

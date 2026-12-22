@@ -35,13 +35,13 @@ function ConnectorLine() {
         initial={{ scaleX: 0 }}
         animate={isInView ? { scaleX: 1 } : {}}
         transition={{ duration: 0.8, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="h-px w-full bg-gradient-to-r from-[var(--accent-green)]/40 via-[var(--accent-green)]/20 to-[var(--accent-green)]/40 origin-left"
+        className="h-px w-full bg-gradient-to-r from-accent/40 via-accent/20 to-accent/40 origin-left"
       />
       <svg
         width="12"
         height="12"
         viewBox="0 0 12 12"
-        className="shrink-0 text-[var(--accent-green)]"
+        className="shrink-0 text-accent"
         aria-hidden="true"
       >
         <path
@@ -59,14 +59,14 @@ function ConnectorLine() {
 
 export function HowItWorks() {
   return (
-    <section className="border-y border-[var(--border)] bg-[var(--surface)]">
+    <section className="border-y border-line bg-sunken">
       <div className="max-w-5xl mx-auto px-6 py-24">
         <RevealOnScroll>
           <div className="text-center mb-16">
-            <p className="text-xs font-mono text-[var(--accent-green)] uppercase tracking-widest mb-3">
+            <p className="text-xs font-mono text-accent uppercase tracking-widest mb-3">
               How It Works
             </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-neutral-100">
+            <h2 className="text-3xl md:text-4xl font-bold text-fg">
               From intent to output in three steps
             </h2>
           </div>
@@ -77,15 +77,15 @@ export function HowItWorks() {
             <Fragment key={step.number}>
               <RevealOnScroll delay={i * 0.2}>
                 <div className="text-center md:text-left">
-                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 border-[var(--accent-green)]/30 bg-[var(--accent-green-glow)] mb-4">
-                    <span className="text-lg font-bold font-mono text-[var(--accent-green)]">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 border-accent/30 bg-accent-soft mb-4">
+                    <span className="text-lg font-bold font-mono text-accent">
                       {step.number}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-neutral-100 font-mono mb-2">
+                  <h3 className="text-xl font-bold text-fg font-mono mb-2">
                     {step.title}
                   </h3>
-                  <p className="text-sm text-neutral-500 leading-relaxed">
+                  <p className="text-sm text-fg-muted leading-relaxed">
                     {step.description}
                   </p>
                 </div>

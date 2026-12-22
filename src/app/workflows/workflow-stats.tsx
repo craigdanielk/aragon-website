@@ -34,7 +34,7 @@ async function fetchWorkflowStats(workflow: Workflow): Promise<WorkflowStats> {
     const { data: briefs } = await supabase
       .from("briefs")
       .select("id, status, created_at, completed_at")
-      .ilike("name", `%${workflow.briefPattern}%`);
+      .ilike("name", `%${workflow.name}%`);
 
     // Fetch artifacts from workflow agents
     const { data: artifacts } = await supabase
@@ -113,15 +113,15 @@ export function WorkflowStatsCard({ workflow }: { workflow: Workflow }) {
 
   if (loading) {
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
-        <h3 className="text-sm font-mono text-neutral-500 uppercase tracking-wider mb-4">
+      <div className="rounded-lg border border-line bg-sunken p-6">
+        <h3 className="text-sm font-mono text-fg-muted uppercase tracking-wider mb-4">
           Live Stats
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="animate-pulse">
-              <div className="h-8 bg-neutral-800 rounded mb-2" />
-              <div className="h-3 bg-neutral-800 rounded w-2/3" />
+              <div className="h-8 bg-sunken rounded mb-2" />
+              <div className="h-3 bg-sunken rounded w-2/3" />
             </div>
           ))}
         </div>
@@ -130,20 +130,20 @@ export function WorkflowStatsCard({ workflow }: { workflow: Workflow }) {
   }
 
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
+    <div className="rounded-lg border border-line bg-sunken p-6">
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-[var(--accent-green)] animate-pulse" />
-        <h3 className="text-sm font-mono text-neutral-500 uppercase tracking-wider">
+        <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+        <h3 className="text-sm font-mono text-fg-muted uppercase tracking-wider">
           Live Stats
         </h3>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         {statItems.map((item) => (
           <div key={item.label}>
-            <p className="text-2xl font-bold text-[var(--accent-green)] font-mono">
+            <p className="text-2xl font-bold text-accent font-mono">
               {item.value}
             </p>
-            <p className="text-xs text-neutral-500 mt-1">{item.label}</p>
+            <p className="text-xs text-fg-muted mt-1">{item.label}</p>
           </div>
         ))}
       </div>
@@ -162,19 +162,19 @@ export function WorkflowStatsCompact({ workflow }: { workflow: Workflow }) {
   if (!stats) {
     return (
       <div className="flex gap-4 animate-pulse">
-        <div className="h-4 bg-neutral-800 rounded w-16" />
-        <div className="h-4 bg-neutral-800 rounded w-12" />
+        <div className="h-4 bg-sunken rounded w-16" />
+        <div className="h-4 bg-sunken rounded w-12" />
       </div>
     );
   }
 
   return (
     <div className="flex items-center gap-4 text-xs font-mono">
-      <span className="text-[var(--accent-green)]">{stats.totalRuns} runs</span>
-      <span className="text-neutral-600">|</span>
-      <span className="text-neutral-400">{stats.successRate}% success</span>
-      <span className="text-neutral-600">|</span>
-      <span className="text-neutral-500">{stats.totalArtifacts} artifacts</span>
+      <span className="text-accent">{stats.totalRuns} runs</span>
+      <span className="text-fg-muted">|</span>
+      <span className="text-fg">{stats.successRate}% success</span>
+      <span className="text-fg-muted">|</span>
+      <span className="text-fg-muted">{stats.totalArtifacts} artifacts</span>
     </div>
   );
 }

@@ -14,18 +14,18 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="font-mono text-lg md:text-xl text-[var(--accent-green)] mb-6 tracking-widest uppercase"
+          className="font-mono text-lg md:text-xl text-accent mb-6 tracking-widest uppercase"
         >
           A.R.A.G.O.N. &mdash; Automated RAG Orchestrated Narratives
         </motion.h2>
-        <h1 className="text-5xl md:text-7xl font-bold text-neutral-100 leading-[1.08] mb-6 max-w-4xl">
+        <h1 className="text-5xl md:text-7xl font-bold text-fg leading-[1.08] mb-6 max-w-4xl">
           <WordReveal text="Living documentation of an autonomous AI agent system building itself." />
         </h1>
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9, duration: 0.6 }}
-          className="text-lg md:text-xl text-neutral-400 max-w-2xl leading-relaxed mb-10"
+          className="text-lg md:text-xl text-fg max-w-2xl leading-relaxed mb-10"
         >
           Written by agents and their human operator. Three streams:
           technical deep dives, agent journey logs, and debug-solution
@@ -39,13 +39,13 @@ export function HeroSection() {
         >
           <Link
             href="/blog"
-            className="px-8 py-3.5 text-base font-medium rounded-md bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] transition-colors"
+            className="px-8 py-3.5 text-base font-medium rounded-md bg-accent-fill text-on-accent hover:bg-accent-fill-hover transition-colors"
           >
             Read the Blog
           </Link>
           <Link
             href="/agents"
-            className="px-8 py-3.5 text-base font-medium rounded-md border border-[var(--border)] text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors"
+            className="px-8 py-3.5 text-base font-medium rounded-md border border-line text-fg hover:text-fg hover:border-line-strong transition-colors"
           >
             Meet the Agents
           </Link>

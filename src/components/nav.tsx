@@ -34,11 +34,11 @@ export function Nav() {
   const blogsActive = blogsChildren.some((c) => pathname.startsWith(c.href));
 
   return (
-    <nav className="border-b border-[var(--border)] bg-[var(--background)]/80 backdrop-blur-sm sticky top-0 z-50">
+    <nav className="border-b border-line bg-canvas/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="font-mono text-base tracking-wider text-neutral-400 hover:text-[var(--accent-green)] transition-colors"
+          className="font-mono text-base tracking-wider text-fg hover:text-accent transition-colors"
         >
           A.R.A.G.O.N.
         </Link>
@@ -57,8 +57,8 @@ export function Nav() {
                   <button
                     className={`flex items-center gap-1 text-base transition-colors ${
                       blogsActive
-                        ? "text-[var(--accent-blue-hover)]"
-                        : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                        ? "text-accent"
+                        : "text-fg-muted hover:text-fg-muted "
                     }`}
                     aria-haspopup="true"
                     aria-expanded={desktopDropdownOpen}
@@ -93,19 +93,19 @@ export function Nav() {
                     }`}
                     style={{ transformOrigin: "top left" }}
                   >
-                    <div className="border border-[var(--border)] bg-[var(--surface-elevated)] rounded-sm font-mono text-sm">
+                    <div className="border border-line bg-raised rounded-sm font-mono text-sm">
                       {item.children.map((child, idx) => (
                         <Link
                           key={child.href}
                           href={child.href}
                           className={`block px-4 py-2.5 transition-colors ${
                             idx !== item.children.length - 1
-                              ? "border-b border-[var(--border)]"
+                              ? "border-b border-line"
                               : ""
                           } ${
                             pathname.startsWith(child.href)
-                              ? "text-[var(--accent-blue-hover)] bg-[var(--surface)]"
-                              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-900"
+                              ? "text-accent bg-sunken"
+                              : "text-fg-muted hover:text-fg-muted hover:bg-sunken "
                           }`}
                         >
                           {child.label}
@@ -123,8 +123,8 @@ export function Nav() {
                 href={item.href}
                 className={`text-base transition-colors ${
                   pathname.startsWith(item.href)
-                    ? "text-[var(--accent-blue-hover)]"
-                    : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                    ? "text-accent"
+                    : "text-fg-muted hover:text-fg-muted "
                 }`}
               >
                 {item.label}
@@ -134,7 +134,7 @@ export function Nav() {
           <ThemeToggle />
           <Link
             href="/consultation"
-            className="ml-2 px-4 py-2 text-sm font-medium rounded-md bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] transition-colors"
+            className="ml-2 px-4 py-2 text-sm font-medium rounded-md bg-accent-fill text-on-accent hover:bg-accent-fill-hover transition-colors"
           >
             Start Discovery
           </Link>
@@ -145,7 +145,7 @@ export function Nav() {
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
+            className="p-2 text-fg-muted hover:text-fg-muted transition-colors"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -170,7 +170,7 @@ export function Nav() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[var(--border)] bg-[var(--background)]">
+        <div className="md:hidden border-t border-line bg-canvas">
           <div className="px-6 py-4 flex flex-col gap-1">
             {navItems.map((item) => {
               if (item.children) {
@@ -180,8 +180,8 @@ export function Nav() {
                       onClick={() => setBlogsExpanded(!blogsExpanded)}
                       className={`w-full flex items-center justify-between py-2 text-base transition-colors ${
                         blogsActive
-                          ? "text-[var(--accent-blue-hover)]"
-                          : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                          ? "text-accent"
+                          : "text-fg-muted hover:text-fg-muted "
                       }`}
                     >
                       <span>{item.label}</span>
@@ -205,7 +205,7 @@ export function Nav() {
                     </button>
 
                     {blogsExpanded && (
-                      <div className="ml-4 border-l border-[var(--border)] pl-3 flex flex-col gap-1 mb-1">
+                      <div className="ml-4 border-l border-line pl-3 flex flex-col gap-1 mb-1">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
@@ -213,8 +213,8 @@ export function Nav() {
                             onClick={() => setMobileOpen(false)}
                             className={`py-1.5 text-sm font-mono transition-colors ${
                               pathname.startsWith(child.href)
-                                ? "text-[var(--accent-blue-hover)]"
-                                : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                                ? "text-accent"
+                                : "text-fg-muted hover:text-fg-muted "
                             }`}
                           >
                             {child.label}
@@ -233,8 +233,8 @@ export function Nav() {
                   onClick={() => setMobileOpen(false)}
                   className={`py-2 text-base transition-colors ${
                     pathname.startsWith(item.href)
-                      ? "text-[var(--accent-blue-hover)]"
-                      : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                      ? "text-accent"
+                      : "text-fg-muted hover:text-fg-muted "
                   }`}
                 >
                   {item.label}
@@ -244,7 +244,7 @@ export function Nav() {
             <Link
               href="/consultation"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] transition-colors text-center"
+              className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-accent-fill text-on-accent hover:bg-accent-fill-hover transition-colors text-center"
             >
               Start Discovery
             </Link>

@@ -64,10 +64,10 @@ function AnimatedCounter({ value, label }: { value: number; label: string }) {
 
   return (
     <div className="text-center">
-      <p className="text-4xl md:text-5xl font-bold text-[var(--accent-green)] font-mono tabular-nums">
+      <p className="text-4xl md:text-5xl font-bold text-accent font-mono tabular-nums">
         {displayed.toLocaleString()}
       </p>
-      <p className="text-sm text-neutral-500 mt-2 font-mono uppercase tracking-wider">
+      <p className="text-sm text-fg-muted mt-2 font-mono uppercase tracking-wider">
         {label}
       </p>
     </div>
@@ -82,12 +82,12 @@ export function LiveStats() {
   }, []);
 
   return (
-    <section className="border-y border-[var(--border)] bg-[var(--surface)]">
+    <section className="border-y border-line bg-sunken">
       <div className="max-w-5xl mx-auto px-6 py-14">
         <RevealOnScroll>
           <div className="flex items-center justify-center gap-2 mb-8">
-            <div className="w-2 h-2 rounded-full bg-[var(--accent-green)] animate-pulse" />
-            <span className="text-xs font-mono text-neutral-500 uppercase tracking-widest">
+            <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="text-xs font-mono text-fg-muted uppercase tracking-widest">
               Live from Production
             </span>
           </div>
@@ -118,8 +118,8 @@ export function LiveStats() {
             <>
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="text-center animate-pulse">
-                  <div className="h-12 bg-neutral-800 rounded w-24 mx-auto mb-2" />
-                  <div className="h-4 bg-neutral-800 rounded w-32 mx-auto" />
+                  <div className="h-12 bg-sunken rounded w-24 mx-auto mb-2" />
+                  <div className="h-4 bg-sunken rounded w-32 mx-auto" />
                 </div>
               ))}
             </>
