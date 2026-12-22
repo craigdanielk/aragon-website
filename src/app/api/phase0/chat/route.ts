@@ -1,4 +1,12 @@
 import { PHASE0_SYSTEM_PROMPT } from "@/lib/phase0-system-prompt";
+import { clip, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
+
+// Enough for a long consultation, too little to be a free general-purpose model.
+const MAX_MESSAGES = 80;
+const MAX_MESSAGE_CHARS = 12_000;
+const MAX_CONTEXT_CHARS = 20_000;
+
+const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
@@ -9,7 +17,13 @@ interface Message {
 
 export async function POST(request: Request) {
   try {
-    const body: { messages: Message[]; businessContext?: Record<string, unknown> } = await request.json();
+    if (isForeignOrigin(request)) return refuse(403, "Not allowed");
+    if (isRateLimited(request, "phase0-chat", 60)) {
+      return refuse(429, "Too many messages. Please try again in a few minutes.");
+    }
+    const read = await readJson(request, 512 * 1024);
+    if (!read.ok) return refuse(read.status, read.error);
+    const body = (read.value ?? {}) as { messages?: unknown; businessContext?: unknown };
 
     if (!body.messages || !Array.isArray(body.messages) || body.messages.length === 0) {
       return new Response(JSON.stringify({ error: "Messages required" }), {
@@ -17,6 +31,16 @@ export async function POST(request: Request) {
         headers: { "Content-Type": "application/json" },
       });
     }
+
+    if (body.messages.length > MAX_MESSAGES) {
+      return refuse(413, "This conversation is too long. Save it and start a new one.");
+    }
+    // Only the visitor and the assistant speak here; a caller cannot add instructions.
+    const messages: Message[] = body.messages.flatMap((m) => {
+      const content = clip(m?.content, MAX_MESSAGE_CHARS);
+      return content ? [{ role: m.role === "assistant" ? "assistant" : "user", content }] : [];
+    });
+    if (messages.length === 0) return refuse(400, "Messages required");
 
     if (!OPENROUTER_API_KEY) {
       return new Response(
@@ -28,7 +52,7 @@ export async function POST(request: Request) {
     }
 
     const systemPrompt = body.businessContext
-      ? `## BUSINESS INTELLIGENCE (pre-extracted from client website)\n${JSON.stringify(body.businessContext, null, 2)}\n\n---\n\n${PHASE0_SYSTEM_PROMPT}`
+      ? `## BUSINESS INTELLIGENCE (pre-extracted from client website)\n${JSON.stringify(body.businessContext, null, 2).slice(0, MAX_CONTEXT_CHARS)}\n\n---\n\n${PHASE0_SYSTEM_PROMPT}`
       : PHASE0_SYSTEM_PROMPT;
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -43,7 +67,7 @@ export async function POST(request: Request) {
         stream: true,
         messages: [
           { role: "system", content: systemPrompt },
-          ...body.messages,
+          ...messages,
         ],
       }),
     });

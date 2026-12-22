@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { clip, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
+import { fetchPublicPage } from "@/lib/server/safe-fetch";
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
@@ -211,27 +213,35 @@ Return a JSON object with this exact structure (no markdown, just raw JSON):
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const rawUrl: string = body.url ?? "";
+    if (isForeignOrigin(request)) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
+    if (isRateLimited(request, "phase0-extract", 10)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+    const read = await readJson(request, 8 * 1024);
+    if (!read.ok) {
+      return NextResponse.json({ error: read.error }, { status: read.status });
+    }
+    const rawUrl = clip((read.value as { url?: unknown } | null)?.url, 2000);
 
     if (!rawUrl) {
       return NextResponse.json({ error: "URL required" }, { status: 400 });
     }
 
     // Normalise URL
-    const url = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    if (!URL.canParse(url)) {
+      return NextResponse.json({ error: "Enter a valid web address" }, { status: 400 });
+    }
 
     // Fetch HTML with timeout
     let html = "";
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      const resp = await fetch(url, {
-        signal: controller.signal,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; ARAGONBot/1.0)" },
-      });
-      clearTimeout(timeout);
-      html = await resp.text();
+      html = await fetchPublicPage(url);
     } catch {
       // Graceful fallback — still attempt LLM analysis with just the URL
       html = "";
