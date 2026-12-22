@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AgentChip, Container, PageHeader, PostCard, Prose, Table, TextLink } from "@/design/components";
+import { jsonLd } from "@/lib/json-ld";
 import { getPostBySlug, toCard } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -108,7 +109,7 @@ function TechArticleSchema() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
     />
   );
 }
@@ -148,8 +149,8 @@ const dispatchExample = `{
   "estimated_cost": "$4.20"
 }`;
 
-export default function ArchitecturePage() {
-  const posts = related.flatMap((slug) => getPostBySlug("blog", slug) ?? []);
+export default async function ArchitecturePage() {
+  const posts = (await Promise.all(related.map((slug) => getPostBySlug("blog", slug)))).flatMap((p) => p ?? []);
 
   return (
     <>

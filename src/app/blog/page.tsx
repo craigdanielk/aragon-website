@@ -14,7 +14,7 @@ export const metadata = {
 
 export default async function BlogPage({ searchParams }: Props) {
   const { pillar } = await searchParams;
-  const posts = getBlogPosts();
+  const posts = await getBlogPosts();
   const filtered = pillar ? posts.filter((p) => p.meta.pillar === pillar) : posts;
   const count = (id: string) => posts.filter((p) => p.meta.pillar === id).length;
 

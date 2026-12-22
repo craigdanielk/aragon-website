@@ -8,13 +8,13 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const posts = getConversationPosts();
+  const posts = await getConversationPosts();
   return posts.map((p) => ({ slug: p.meta.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug("conversations", slug);
+  const post = await getPostBySlug("conversations", slug);
   if (!post) return {};
 
   return {
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ConversationPost({ params }: Props) {
   const { slug } = await params;
-  const post = getPostBySlug("conversations", slug);
+  const post = await getPostBySlug("conversations", slug);
 
   if (!post) notFound();
 

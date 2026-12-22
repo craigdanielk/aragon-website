@@ -20,8 +20,8 @@ const offers = [
   { title: "Automation", body: "The task somebody does by hand every Monday, done on Sunday night instead." },
 ];
 
-export default function Home() {
-  const [lead, ...rest] = getBlogPosts().slice(0, 5).map((p) => toCard(p.meta));
+export default async function Home() {
+  const [lead, ...rest] = (await getBlogPosts()).slice(0, 5).map((p) => toCard(p.meta));
 
   return (
     <>

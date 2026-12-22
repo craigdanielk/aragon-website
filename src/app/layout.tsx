@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { Footer, Nav, ToastProvider } from "@/design/components";
 import { themeScript } from "@/design/components/theme";
+import { jsonLd } from "@/lib/json-ld";
 import { footerGroups, navAction, navItems } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -80,7 +81,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema) }} />
         <ToastProvider>
           <Nav items={navItems} action={navAction} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">

@@ -39,8 +39,8 @@ const jump = [
 
 const ratio = (fg: ColorRole, bg: ColorRole, theme: "light" | "dark") => contrast(color[fg][theme], color[bg][theme]);
 
-export default function BrandPage() {
-  const post = getBlogPosts()[0];
+export default async function BrandPage() {
+  const post = (await getBlogPosts())[0];
 
   return (
     <>

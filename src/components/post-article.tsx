@@ -6,11 +6,11 @@ import { getAllPosts, getPostAgent, toCard } from "@/lib/content";
 import type { Post } from "@/lib/types";
 
 /** One post, for both /blog and /conversations. */
-export function PostArticle({ post }: { post: Post }) {
+export async function PostArticle({ post }: { post: Post }) {
   const { meta, content } = post;
   const card = toCard(meta);
   const agent = getPostAgent(meta);
-  const siblings = getAllPosts().filter((p) => p.meta.section === meta.section && p.meta.slug !== meta.slug);
+  const siblings = (await getAllPosts()).filter((p) => p.meta.section === meta.section && p.meta.slug !== meta.slug);
   const related = [
     ...siblings.filter((p) => agent && getPostAgent(p.meta)?.slug === agent.slug),
     ...siblings.filter((p) => p.meta.pillar === meta.pillar),

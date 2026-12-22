@@ -4,8 +4,8 @@ import { agents } from "@/lib/agents";
 import { SITE_URL as BASE_URL } from "@/lib/site";
 import { workflows } from "@/lib/workflows";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const blogPosts = getBlogPosts();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const blogPosts = await getBlogPosts();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: new Date(), changeFrequency: "weekly", priority: 1.0 },

@@ -23,8 +23,8 @@ function Neighbours({ title, names, none }: { title: string; names: string[]; no
   );
 }
 
-export function AgentDetail({ agent }: { agent: Agent }) {
-  const posts = getPostsForAgent(agent.slug);
+export async function AgentDetail({ agent }: { agent: Agent }) {
+  const posts = await getPostsForAgent(agent.slug);
   const jobs = workflows.filter((w) => w.agents.some((a) => a.name === agent.name));
   const i = agents.indexOf(agent);
   const previous = agents[(i - 1 + agents.length) % agents.length];

@@ -90,8 +90,8 @@ export function getPostAgent(meta: PostMeta) {
 }
 
 /** Posts for an agent's page. Posts that name the agent in `agent` come first, tagged ones after. */
-export function getPostsForAgent(slug: string): Post[] {
-  const posts = getAllPosts();
+export async function getPostsForAgent(slug: string): Promise<Post[]> {
+  const posts = await getAllPosts();
   const own = posts.filter((p) => p.meta.agent === slug);
   const tagged = posts.filter(
     (p) => !own.includes(p) && p.meta.tags.includes(slug) && (slug !== SITE_TAG || !p.meta.tags.includes("fractalos")),
