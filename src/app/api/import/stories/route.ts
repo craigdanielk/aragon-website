@@ -9,7 +9,9 @@ const MIN_SECRET_LENGTH = 32;
 const reply = (status: number, body: Record<string, unknown>) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Takes one story package from the content engine. It always becomes a draft. */
+/**
+ * Takes one story package from the content engine. It is never
+ * published or approved here, whatever status it claims. */
 export async function POST(request: Request) {
   const secret = process.env.ARAGON_IMPORT_SECRET ?? "";
   if (secret.length < MIN_SECRET_LENGTH || missingSettings().length) {
@@ -33,8 +35,8 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const code = error instanceof StoreError ? error.code : "unavailable";
-    if (code === "already_worked_on") {
-      return reply(409, { error: "A person has already worked on this post, so it was not changed" });
+    if (code === "slug_taken") {
+      return reply(409, { error: "This slug belongs to a post that did not come from the content engine" });
     }
     if (code === "unknown_agent") return reply(422, { error: "The package was refused", details: ["agent: not a known, enabled agent"] });
     if (code === "invalid" || code === "redaction_not_passed") return reply(422, { error: "The package was refused" });

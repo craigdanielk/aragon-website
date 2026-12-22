@@ -41,5 +41,6 @@ The site stays the owner of the article text and Marketing OS the owner of the s
 
 - Correcting a live post keeps the approved version online until the correction is approved and published.
 - MDX files still work. A published database post with the same slug wins, and an unpublished one hides the file. Remove the files once the posts have moved.
+- When the engine sends a changed version of a story someone has worked on, it becomes a new version waiting for review. Nothing is overwritten, no approval carries over, and a live post stays as it was. An archived post stays archived.
 - Unknown agents are refused at import; add the agent in the desk first.
 - One step separates "draft" from "in review", so half-finished edits are not mistaken for finished ones.

@@ -271,14 +271,16 @@ end $$;
 -- ---------------------------------------------------------------------------
 -- Whatever status a package claims is ignored. A package seen before is a no-op
 -- in any state, so replaying an old one can never undo newer work. New content
--- for a known slug is accepted only while nobody has worked on the post.
+-- for a known slug becomes a new, unapproved version and replaces nothing.
 create function public.aragon_import_story(p_package jsonb, p_package_hash text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   p public.aragon_posts;
   r public.aragon_post_revisions;
+  v_current public.aragon_post_revisions;
   v_slug text := p_package ->> 'slug';
   v_created boolean := false;
+  v_status text;
 begin
   if (p_package #> '{redaction_report,passed}') is distinct from 'true'::jsonb
      or (p_package #> '{redaction_report,residual_matches}') is distinct from '0'::jsonb then
@@ -300,19 +302,46 @@ begin
     if exists (select 1 from public.aragon_post_revisions where post_id = p.id and import_hash = p_package_hash) then
       return jsonb_build_object('result', 'unchanged', 'post_id', p.id, 'status', p.status);
     end if;
-    if p.source <> 'engine' or p.status not in ('draft', 'in_review') or p.live_revision_id is not null
-       or exists (select 1 from public.aragon_post_revisions where post_id = p.id and created_by is not null) then
-      raise exception 'aragon:already_worked_on';
-    end if;
+    if p.source <> 'engine' then raise exception 'aragon:slug_taken'; end if;
+    select * into v_current from public.aragon_post_revisions where id = p.current_revision_id;
   end if;
 
-  r := public.aragon_add_revision(p.id, (p_package - 'hero_image' - 'og_image' - 'win' - 'post_date'),
-                                  null, 'content engine', p_package_hash, null);
-  update public.aragon_posts set status = 'draft', current_revision_id = r.id,
-    evidence = p_package -> 'evidence', redaction_report = p_package -> 'redaction_report' where id = p.id;
+  begin
+    -- A package has no images, win mark or date, so those set in the desk stay.
+    r := public.aragon_add_revision(p.id, p_package || jsonb_build_object(
+           'hero_image', v_current.hero_image, 'og_image', v_current.og_image,
+           'win', v_current.win, 'post_date', v_current.post_date),
+         null, 'content engine', p_package_hash, null);
+    -- The same words with new evidence are not a new version to review.
+    if exists (
+      select 1 from public.aragon_post_revisions v where v.post_id = p.id and v.id <> r.id
+        and (v.title, v.excerpt, v.pillar, v.tags, v.author_type, v.agent_slug, v.stream, v.body)
+            is not distinct from (r.title, r.excerpt, r.pillar, r.tags, r.author_type, r.agent_slug, r.stream, r.body)
+    ) then
+      raise exception 'aragon:unchanged';
+    end if;
+  exception when raise_exception then
+    if sqlerrm <> 'aragon:unchanged' then raise; end if;
+    return jsonb_build_object('result', 'unchanged', 'post_id', p.id, 'status', p.status);
+  end;
+
+  -- Once a person has touched the post, a new version waits for their review.
+  -- Theirs stays in the history, and a live version stays live.
+  v_status := case
+    when p.status = 'archived' then 'archived'
+    when p.status = 'draft'
+      and not exists (select 1 from public.aragon_post_revisions where post_id = p.id and created_by is not null)
+      and not exists (select 1 from public.aragon_post_decisions where post_id = p.id) then 'draft'
+    else 'in_review' end;
+  update public.aragon_posts set
+    status = v_status,
+    -- An archived post only gains a version in its history; it is not reopened.
+    current_revision_id = case when v_status = 'archived' then current_revision_id else r.id end,
+    evidence = p_package -> 'evidence', redaction_report = p_package -> 'redaction_report'
+  where id = p.id;
   perform public.aragon_audit(null, 'content engine', 'imported', p.id, r.id,
-                              jsonb_build_object('created', v_created, 'from', p.status));
-  return jsonb_build_object('result', case when v_created then 'created' else 'updated' end, 'post_id', p.id, 'status', 'draft');
+                              jsonb_build_object('created', v_created, 'from', p.status, 'to', v_status));
+  return jsonb_build_object('result', case when v_created then 'created' else 'updated' end, 'post_id', p.id, 'status', v_status);
 end $$;
 
 -- Existing MDX files. A slug that is already here is left alone.

@@ -187,14 +187,56 @@ test("a replayed import changes nothing, in any state", () => {
   publish("replayed");
   assert.equal(importStory(second).result, "unchanged");
   assert.equal(post("replayed").status, "published");
-  fails(() => importStory({ ...first, body: "Third version." }), /aragon:already_worked_on/);
   assert.equal(db.run("select count(*) from public.aragon_post_revisions r join public.aragon_posts p on p.id = r.post_id where slug = 'replayed'"), "2");
 });
 
-test("an import never overwrites a person's edits", () => {
+const bodies = (slug) => db.run(`select string_agg(body, '|' order by revision_no) from public.aragon_post_revisions r
+  join public.aragon_posts p on p.id = r.post_id where slug = ${q(slug)}`);
+
+test("a changed story joins a person's edits as a new version to review", () => {
   importStory(story("hand-edited"));
-  edit("hand-edited", "Craig's words.");
-  fails(() => importStory(story("hand-edited", { body: "Engine's new words." })), /aragon:already_worked_on/);
+  const p = post("hand-edited");
+  const content = { ...story("hand-edited"), body: "Craig's words.", hero_image: "/images/chosen.png" };
+  site(`select public.aragon_save_revision(${q(OWNER)}, ${q(p.id)}, ${q(p.current)}, ${q(JSON.stringify(content))}::jsonb, null)`);
+  const changed = story("hand-edited", { body: "Engine's new words." });
+  assert.deepEqual([importStory(changed).result, post("hand-edited").status], ["updated", "in_review"]);
+  assert.equal(bodies("hand-edited"), "The body of the story.|Craig's words.|Engine's new words.");
+  assert.equal(db.run(`select hero_image from public.aragon_post_revisions where id = ${q(post("hand-edited").current)}`), "/images/chosen.png");
+  assert.equal(importStory(changed).result, "unchanged");
+});
+
+test("a changed story does not inherit an approval, and the live version stays up", () => {
+  importStory(story("approved-then-changed"));
+  move("approved-then-changed", "submit");
+  move("approved-then-changed", "approve");
+  assert.equal(importStory(story("approved-then-changed", { body: "New." })).status, "in_review");
+  fails(() => move("approved-then-changed", "publish"), /aragon:not_approved/);
+
+  importStory(story("live-then-changed"));
+  publish("live-then-changed");
+  assert.equal(importStory(story("live-then-changed", { body: "New." })).status, "in_review");
+  fails(() => move("live-then-changed", "publish"), /aragon:not_approved/);
+  assert.equal(as("anon", "select body from public.aragon_published_posts where slug = 'live-then-changed'"), "The body of the story.");
+});
+
+test("new evidence for the same words leaves the post and its approval alone", () => {
+  importStory(story("same-words"));
+  move("same-words", "submit");
+  move("same-words", "approve");
+  assert.equal(importStory(story("same-words", { evidence: [`sha256:${sha("more")}`] })).result, "unchanged");
+  assert.equal(post("same-words").status, "approved");
+  assert.equal(bodies("same-words"), "The body of the story.");
+});
+
+test("an import does not reopen an archived post or take over someone else's", () => {
+  importStory(story("shelved"));
+  move("shelved", "archive");
+  const before = post("shelved");
+  assert.equal(importStory(story("shelved", { body: "New." })).status, "archived");
+  assert.deepEqual(post("shelved"), before);
+  assert.equal(bodies("shelved"), "The body of the story.|New.");
+  site(`select public.aragon_create_post(${q(OWNER)}, 'written-here', ${q(JSON.stringify(story("written-here")))}::jsonb)`);
+  fails(() => importStory(story("written-here", { body: "New." })), /aragon:slug_taken/);
 });
 
 test("imports without a passing redaction report or a known agent are refused", () => {

@@ -35,7 +35,7 @@ type Result = { ok: true; story: StoryPackage; hash: string } | { ok: false; err
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isText = (v: unknown, min: number, max: number): v is string =>
-  typeof v === "string" && v.trim().length >= min && v.length <= max;
+  typeof v === "string" && [...v.trim()].length >= min && [...v].length <= max;
 const isUnique = (list: unknown[]) => new Set(list).size === list.length;
 
 /** The Markdown with fenced and inline code removed, where markup is only text. */
@@ -64,6 +64,7 @@ export function bodyProblems(markdown: string): string[] {
     problems.push("body: import and export statements are not allowed");
   if (/<\/?[a-zA-Z][\w-]*(\s[^<>]*)?\/?>|<!--|<!\w|<\?/.test(text))
     problems.push("body: HTML and JSX are not allowed; put examples in code blocks");
+  if (/(?<!\\)\{/.test(text)) problems.push("body: put { in a code block or write \\{");
   if (/\]\(\s*<?\s*(javascript|vbscript|data):/i.test(text) || /^\s*\[[^\]]+\]:\s*<?(javascript|vbscript|data):/im.test(text))
     problems.push("body: links must use http, https, mailto or a path");
   return problems;
@@ -76,6 +77,7 @@ export function parseStoryPackage(input: unknown): Result {
   const p = input;
 
   for (const key of Object.keys(p)) check(FIELDS.includes(key), `${key.slice(0, 40)}: unknown field`);
+  check("status" in p, "status: required");
   check(typeof p.slug === "string" && SLUG.test(p.slug) && p.slug.length >= 3 && p.slug.length <= 80,
     "slug: 3 to 80 lower-case letters, digits and single hyphens");
   check(isText(p.title, 5, 140), "title: 5 to 140 characters");

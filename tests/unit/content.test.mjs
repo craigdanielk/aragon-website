@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import { diffLines } from "../../src/lib/aragon/diff.ts";
 import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
@@ -38,14 +40,42 @@ test("each broken field is named", () => {
   for (const input of [null, [], "x", 1]) assert.equal(parseStoryPackage(input).ok, false);
 });
 
+test("agrees with the content engine's schema", () => {
+  const schema = JSON.parse(readFileSync(new URL("./story-package-v1.schema.json", import.meta.url), "utf8"));
+  delete schema.$schema; // This version of ajv does not know the draft, only its keywords.
+  const Ajv = createRequire(import.meta.url)("ajv"); // Comes with eslint.
+  const valid = new Ajv().compile(schema);
+  const changes = [
+    {}, { extra: 1 }, { author_type: "craig", agent: null }, { author_type: "craig" }, { agent: null }, { agent: "Sage" },
+    ...[2, 3, 80, 81].map((n) => ({ slug: "a".repeat(n) })), { slug: "a--b" }, { slug: "-a-b" },
+    ...[4, 5, 140, 141].flatMap((n) => [{ title: "t".repeat(n) }, { title: "\u{1F600}".repeat(n) }]),
+    ...[19, 20, 300, 301].map((n) => ({ excerpt: "e".repeat(n) })), ...[399, 400].map((n) => ({ body: "b".repeat(n) })),
+    ...["pattern-library", "tool-autopsy", "market-context", "operations"].map((pillar) => ({ pillar })),
+    ...["technical_blog", "debug_solutions", "industry_analysis", "other"].map((stream) => ({ stream })),
+    { tags: [] }, { tags: ["a", "a"] }, { tags: [..."abcdefgh"] }, { tags: [..."abcdefghi"] }, { tags: ["a".repeat(41)] },
+    { evidence: [] }, { evidence: ["a".repeat(64)] }, { evidence: [good().evidence[0], good().evidence[0]] },
+    ...[{ passed: false }, { residual_matches: 1 }, { extra: 1 }, { removed: { a: -1 } }, { removed: { a: 1.5 } }, { removed: {} }]
+      .map((c) => ({ redaction_report: { ...good().redaction_report, ...c } })),
+  ];
+  for (const change of changes) {
+    const input = { ...good(), ...change };
+    assert.equal(parseStoryPackage(input).ok, valid(input), JSON.stringify(change).slice(0, 100));
+  }
+  for (const field of schema.required) {
+    const input = good();
+    delete input[field];
+    assert.equal(parseStoryPackage(input).ok, false, `${field} missing`);
+  }
+});
+
 test("code and markup in a body are refused, but shown in code blocks they are fine", () => {
   for (const bad of [
     "import x from 'y'", "export const x = 1", "<script>alert(1)</script>", "Hi <img src=x onerror=alert(1)>",
     "<Component />", "<!-- hidden -->", "[x](javascript:alert(1))", "[x]: data:text/html,hi",
-    "```\ncode\n```\n<b>after</b>", "`a` <i>b</i>",
+    "```\ncode\n```\n<b>after</b>", "`a` <i>b</i>", "Total: {1 + 1}",
   ]) assert.notDeepEqual(bodyProblems(bad), [], bad);
   for (const fine of [
-    "```jsx\nimport x from 'y'\n<script>alert(1)</script>\n```", "Use `<div>` here", "``a ` <b>``", "~~~\n<b>\n~~~",
+    "```jsx\nimport x from 'y'\n<script>alert(1)</script>\n```", "Use `<div>` here", "Use `{x}` or \\{x}", "``a ` <b>``", "~~~\n<b>\n~~~",
     "a < b and c > d", "<https://example.com>", "import taxes rose", "[x](https://example.com)",
   ]) assert.deepEqual(bodyProblems(fine), [], fine);
 });
