@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { Footer, Nav, ToastProvider } from "@/design/components";
 import { SearchButton } from "@/store/components/search-dialog";
+import { AurelixBridge } from "@/components/aurelix-bridge";
 import { themeScript } from "@/design/components/theme";
 import { jsonLd } from "@/lib/json-ld";
 import { footerGroups, navAction, navItems } from "@/lib/navigation";
@@ -102,6 +103,7 @@ export default function RootLayout({
           </Footer>
           {modal}
         </ToastProvider>
+        <AurelixBridge />
       </body>
     </html>
   );

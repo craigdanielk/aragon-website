@@ -7,6 +7,7 @@ import { SORTS, applyFilters, filterOptions, parseFilters } from "@/store/filter
 import { CollectionHeader } from "@/store/components/collection-header";
 import { FilterBar } from "@/store/components/filter-bar";
 import { ItemGrid } from "@/store/components/item-card";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -56,7 +57,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           },
         ]}
       />
-      <div className="mt-6 sm:mt-8">
+      <div {...studioSection("pieces")} className="mt-6 sm:mt-8">
         {items.length ? (
           <ItemGrid items={items} level={2} columns={slug === "all" ? "wall" : "three"} eager={3} />
         ) : (

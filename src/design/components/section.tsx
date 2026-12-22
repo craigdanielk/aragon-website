@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
+import { studioSection } from "@/lib/aurelix/section";
 import { cx } from "./cx";
 
+/** What {...studioSection("key")} adds. */
+type StudioProps = Partial<ReturnType<typeof studioSection>>;
+
 /** Page width and gutters. */
-export function Container({ size = "page", className, children }: { size?: "page" | "text"; className?: string; children: ReactNode }) {
-  return <div className={cx("mx-auto w-full px-5 sm:px-8", size === "page" ? "max-w-page" : "max-w-[calc(var(--container-text)+4rem)]", className)}>{children}</div>;
+export function Container({ size = "page", className, children, ...section }: { size?: "page" | "text"; className?: string; children: ReactNode } & StudioProps) {
+  return <div {...section} className={cx("mx-auto w-full px-5 sm:px-8", size === "page" ? "max-w-page" : "max-w-[calc(var(--container-text)+4rem)]", className)}>{children}</div>;
 }
 
 export interface PageHeaderProps {
@@ -18,7 +22,7 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, children, before, size = "display", className }: PageHeaderProps) {
   return (
-    <header className={cx("grid gap-5 pt-10 pb-8 sm:pt-16 sm:pb-12", className)}>
+    <header {...studioSection("intro")} className={cx("grid gap-5 pt-10 pb-8 sm:pt-16 sm:pb-12", className)}>
       {before && <div className="text-small text-fg-subtle">{before}</div>}
       <h1 className={size === "display" ? "max-w-[18ch] text-heading sm:text-[3.5rem] sm:leading-none sm:tracking-[-0.05em]" : "max-w-[26ch] text-heading"}>
         {title}
@@ -28,7 +32,7 @@ export function PageHeader({ title, children, before, size = "display", classNam
   );
 }
 
-export interface SectionProps {
+export interface SectionProps extends StudioProps {
   title?: string;
   /** One or two sentences under the title. */
   intro?: ReactNode;
@@ -36,15 +40,16 @@ export interface SectionProps {
   action?: ReactNode;
   /** `sunken` pushes a section back so its neighbours lead. */
   tone?: "canvas" | "sunken";
+  /** Also its key on the Studio canvas, unless studioSection() gives another. */
   id?: string;
   size?: "page" | "text";
   className?: string;
   children: ReactNode;
 }
 
-export function Section({ title, intro, action, tone = "canvas", id, size, className, children }: SectionProps) {
+export function Section({ title, intro, action, tone = "canvas", id, size, className, children, ...section }: SectionProps) {
   return (
-    <section id={id} className={cx("py-12 sm:py-20", tone === "sunken" && "bg-sunken", className)}>
+    <section id={id} {...(id && studioSection(id))} {...section} className={cx("py-12 sm:py-20", tone === "sunken" && "bg-sunken", className)}>
       <Container size={size}>
         {(title || action) && (
           <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-10">

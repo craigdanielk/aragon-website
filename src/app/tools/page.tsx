@@ -3,6 +3,7 @@ import { toolItems } from "@/store/catalogue";
 import { toolGroups } from "@/store/tools";
 import { CollectionHeader } from "@/store/components/collection-header";
 import { ItemGrid } from "@/store/components/item-card";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata = {
   title: "Tools",
@@ -14,7 +15,7 @@ export default function ToolsPage() {
   return (
     <Container className="pb-20 sm:pb-28">
       <CollectionHeader crest="tools" name="Tools" line="What the work is made with. Open one to see which projects use it." />
-      <div className="grid gap-12 sm:gap-16">
+      <div {...studioSection("tools")} className="grid gap-12 sm:gap-16">
         {toolGroups.map((g) => (
           <section key={g} className="border-t border-contour pt-4">
             <h2 className="mb-5 text-lead font-semibold tracking-[-0.02em]">{g}</h2>

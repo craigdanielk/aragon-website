@@ -9,6 +9,7 @@ import { ItemGrid } from "@/store/components/item-card";
 import { Print } from "@/store/components/print";
 import { ToolMark } from "@/store/components/tool-mark";
 import { Wall } from "@/store/components/wall";
+import { studioSection } from "@/lib/aurelix/section";
 
 // Publishing refreshes pages at once; this is the safety net.
 export const revalidate = 300;
@@ -39,7 +40,7 @@ export default async function Home() {
 
   return (
     <>
-      <Container className="grid gap-x-16 gap-y-10 pt-8 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:pt-12">
+      <Container {...studioSection("intro")} className="grid gap-x-16 gap-y-10 pt-8 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:pt-12">
         <div className="grid justify-items-start gap-6">
           <h1 className="text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.055em] sm:text-display">Everything I build, on one wall.</h1>
           <p className="max-w-[40ch] text-lead text-fg-muted text-pretty">
@@ -57,7 +58,7 @@ export default async function Home() {
         </div>
       </Container>
 
-      <section aria-labelledby="built-with" className="border-t border-contour">
+      <section {...studioSection("built-with")} aria-labelledby="built-with" className="border-t border-contour">
         <Container className="grid gap-x-16 gap-y-8 py-7 sm:py-8 lg:grid-cols-[auto_1fr] lg:items-center">
           <h2 id="built-with" className="text-lead font-semibold tracking-[-0.02em]">
             <Link href="/tools" className="underline-offset-4 hover:underline">Built with</Link>
@@ -74,7 +75,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      <section aria-labelledby="collections" className="border-t border-contour">
+      <section {...studioSection("collections")} aria-labelledby="collections" className="border-t border-contour">
         <Container className="py-12 sm:py-16">
           <h2 id="collections" className="sr-only">Collections</h2>
           <ul className="grid grid-cols-4 gap-x-3 gap-y-8 lg:grid-cols-7">
@@ -93,7 +94,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      <Container className="pb-16 sm:pb-24">
+      <Container {...studioSection("out-in-the-world")} className="pb-16 sm:pb-24">
         <div className="mb-6 flex items-end justify-between gap-6">
           <h2 className="text-title sm:text-heading">Out in the world</h2>
           <TextLink href="/collections/clients" variant="standalone" className="text-small whitespace-nowrap">All client builds</TextLink>
@@ -101,7 +102,7 @@ export default async function Home() {
         <ItemGrid items={pick(FEATURED)} />
       </Container>
 
-      <Container className="pb-16 sm:pb-24">
+      <Container {...studioSection("the-wall")} className="pb-16 sm:pb-24">
         <div className="mb-6 grid gap-3 sm:flex sm:items-end sm:justify-between">
           <h2 className="text-title sm:text-heading">The wall</h2>
           <p className="max-w-[44ch] text-small text-fg-muted">Projects, posts, agents and tools, hung together because that is how they get made.</p>
@@ -121,7 +122,7 @@ export default async function Home() {
       </Container>
 
       {posts.length > 0 && (
-        <Container className="pb-16 sm:pb-24">
+        <Container {...studioSection("latest-writing")} className="pb-16 sm:pb-24">
           <div className="mb-6 flex items-end justify-between gap-6">
             <h2 className="text-title sm:text-heading">New writing</h2>
             <TextLink href="/blog" variant="standalone" className="text-small whitespace-nowrap">All {posts.length} posts</TextLink>
@@ -130,7 +131,7 @@ export default async function Home() {
         </Container>
       )}
 
-      <section className="border-t border-contour">
+      <section {...studioSection("work-with-me")} className="border-t border-contour">
         <Container className="grid justify-items-start gap-x-16 gap-y-6 py-16 sm:py-24 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <h2 className="max-w-[18ch] text-heading sm:text-[3.5rem] sm:leading-none sm:tracking-[-0.05em]">Want one of these for your own work?</h2>
           <div className="grid justify-items-start gap-5">

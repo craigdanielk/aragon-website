@@ -7,11 +7,14 @@ import { execFile, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { promisify } from "node:util";
 import { ROOT } from "../support/local-db.mjs";
+import { PORTS, assertPortsFree } from "../support/ports.mjs";
 import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
 import { startStack } from "./stack.mjs";
+import { STUDIO, studioChecks } from "./studio.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core");
-const PORT = 4312;
+const PORT = PORTS.site;
+await assertPortsFree();
 const SITE = `http://localhost:${PORT}`;
 const SECRET = "local-import-secret-that-is-32-characters-long";
 const PASSWORD = "correct-horse-battery";
@@ -38,16 +41,26 @@ async function serve(env) {
   });
   const start = next(["start", "-p", String(PORT)], env);
   const server = spawn(start.file, start.args, { ...start.options, stdio: ["ignore", "ignore", "pipe"] });
+  const kill = () => server.kill();
+  process.on("exit", kill);
   let log = "";
   server.stderr.on("data", (d) => (log += d));
+  const ours = () => {
+    if (server.exitCode !== null) throw new Error(`The site stopped:\n${log}`);
+  };
   for (let i = 0; !(await fetch(`${SITE}/robots.txt`).then((r) => r.ok, () => false)); i++) {
+    ours();
     if (i > 100) throw new Error(`The site did not start:\n${log}`);
     await new Promise((r) => setTimeout(r, 100));
   }
+  await new Promise((r) => setTimeout(r, 300));
+  ours(); // Someone else may have answered while ours failed to get the port.
   return { log: () => log, stop: () => new Promise((r) => { server.on("close", r); server.kill(); }) };
 }
 
 const status = async (path, init) => (await fetch(SITE + path, { redirect: "manual", ...init })).status;
+// React puts empty comments between strings on the server and leaves them out when it redraws.
+const markup = async (locator) => (await locator.first().innerHTML()).replaceAll("<!-- -->", "");
 const page$ = async (path) => (await fetch(SITE + path)).text();
 const post = async (path, body, headers = {}) => {
   const r = await fetch(SITE + path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
@@ -67,7 +80,7 @@ async function withDatabase(browser) {
   try {
     for (const [email, name, role] of [["craig@example.com", "Craig", "owner"], ["editor@example.com", "Edith", "editor"]])
       stack.db.run(`select public.aragon_set_admin_user('${email}', '${name}', '${role}', '${verifierHash(await deriveVerifier(email, PASSWORD))}')`);
-    await step("build and start with a database", async () => { server = await serve({ ...stack.env, ARAGON_IMPORT_SECRET: SECRET }); });
+    await step("build and start with a database", async () => { server = await serve({ ...stack.env, ARAGON_IMPORT_SECRET: SECRET, AURELIX_LOCAL_STUDIO: STUDIO }); });
 
     const auth = { Authorization: `Bearer ${SECRET}` };
     const slug = "how-an-agent-learned-to-wait";
@@ -88,7 +101,7 @@ async function withDatabase(browser) {
 
     await step("a draft is not public anywhere, and the desk is shut to strangers", async () => {
       assert.equal(await status(url), 404);
-      for (const p of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog"]) assert.ok(!(await page$(p)).includes(slug), p);
+      for (const p of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog", "/api/aurelix/contract"]) assert.ok(!(await page$(p)).includes(slug), p);
       const r = await fetch(`${SITE}/admin`, { redirect: "manual" });
       assert.equal(r.status, 307);
       assert.match(r.headers.get("x-robots-tag"), /noindex/);
@@ -132,9 +145,10 @@ async function withDatabase(browser) {
       await p.goto(`${editUrl}/preview`);
       const frame = p.frameLocator("iframe");
       await frame.getByText("Edited by Craig.").waitFor();
-      preview = await frame.locator("article").first().innerHTML();
+      preview = await markup(frame.locator("article"));
       const inner = p.frames().find((f) => f.url().includes("/blog/"));
       assert.equal(await inner.evaluate(() => window.pwned), undefined);
+      assert.equal(await inner.evaluate(() => document.documentElement.dataset.framed), undefined, "the preview is not the Studio");
       await shot("preview");
 
       // The preview cookies mean nothing without the session.
@@ -160,11 +174,11 @@ async function withDatabase(browser) {
     await step("visible publicly, identical to the preview, and nothing ran", async () => {
       const response = await visitor.goto(url);
       assert.equal(response.status(), 200);
-      assert.equal(await visitor.locator("article").first().innerHTML(), preview);
+      assert.equal(await markup(visitor.locator("article")), preview);
       assert.equal(await visitor.evaluate(() => window.pwned), undefined);
       assert.equal(await visitor.locator('article script:not([type="application/ld+json"]), article img[onerror], article img[src="x"], article a[href^="javascript"]').count(), 0);
       assert.match(await visitor.title(), /How an agent learned to wait/);
-      for (const path of ["/", "/blog", "/blog?pillar=build-log", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog"]) assert.ok((await page$(path)).includes(slug), path);
+      for (const path of ["/", "/blog", "/blog?pillar=build-log", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog", "/api/aurelix/contract"]) assert.ok((await page$(path)).includes(slug), path);
       assert.ok(!(await page$("/blog?pillar=operations")).includes(slug));
       for (const path of ["/api/search", "/search?q=learned+to+wait", "/collections/all"]) assert.ok((await page$(path)).includes(slug), path);
       await shot("public", visitor);
@@ -185,6 +199,8 @@ async function withDatabase(browser) {
       assert.ok(data.every((d) => !d.includes("<")));
       assert.ok(data.map((d) => JSON.parse(d)).some((d) => d.headline === RETITLED));
     });
+
+    await studioChecks({ browser, site: SITE, step, shots: SHOTS, published: url });
 
     const postUrl = p.url().split("?")[0];
     await step("a changed story from the engine waits for review; the earlier version is one click away", async () => {
@@ -266,7 +282,7 @@ async function withDatabase(browser) {
       await press("Unpublish");
       await says("Unpublished. The public page is gone.");
       assert.equal(await status(url), 404);
-      for (const path of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog", "/api/search", "/search?q=learned", "/collections/all"]) assert.ok(!(await page$(path)).includes(slug), path);
+      for (const path of ["/", "/blog", "/agents/sage", "/brand", "/sitemap.xml", "/api/blog", "/api/aurelix/contract", "/api/search", "/search?q=learned", "/collections/all"]) assert.ok(!(await page$(path)).includes(slug), path);
     });
 
     await step("existing files: import, retire and restore", async () => {

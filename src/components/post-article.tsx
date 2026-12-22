@@ -2,27 +2,23 @@ import Image from "next/image";
 import { Badge, Container, Mon, PostMetaLine, Prose, TextLink } from "@/design/components";
 import { ArticleSchema } from "@/components/schema-org";
 import { PostRenderer } from "@/components/post-renderer";
-import { getAllPosts, getPostAgent, toCard } from "@/lib/content";
+import { getAllPosts, getPostAgent, getReadNext, toCard } from "@/lib/content";
 import type { Post } from "@/lib/types";
 import { ItemGrid } from "@/store/components/item-card";
 import { postItem } from "@/store/catalogue";
+import { studioSection } from "@/lib/aurelix/section";
 
 /** One post, for both /blog and /conversations. */
 export async function PostArticle({ post }: { post: Post }) {
   const { meta, content } = post;
   const card = toCard(meta);
   const agent = getPostAgent(meta);
-  const siblings = (await getAllPosts()).filter((p) => p.meta.section === meta.section && p.meta.slug !== meta.slug);
-  const related = [
-    ...siblings.filter((p) => agent && getPostAgent(p.meta)?.slug === agent.slug),
-    ...siblings.filter((p) => p.meta.pillar === meta.pillar),
-  ];
-  const next = [...new Map(related.map((p) => [p.meta.slug, p])).values()].slice(0, 4);
+  const next = getReadNext(meta, await getAllPosts());
   const index = meta.section === "blog" ? { href: "/blog", label: "All posts" } : { href: "/conversations", label: "All conversations" };
 
   return (
     <>
-      <article>
+      <article {...studioSection("post")}>
         <ArticleSchema post={meta} content={content} url={`/${meta.section}/${meta.slug}`} />
         <Container size="text">
           <header className="grid gap-6 pt-12 pb-10 sm:pt-20 sm:pb-12">
@@ -65,7 +61,7 @@ export async function PostArticle({ post }: { post: Post }) {
         </Container>
       </article>
       {next.length > 0 && (
-        <section className="border-t border-contour py-12 sm:py-16">
+        <section {...studioSection("read-next")} className="border-t border-contour py-12 sm:py-16">
           <Container>
             <h2 className="mb-6 text-title">Read next</h2>
             <ItemGrid items={next.map(({ meta }) => postItem(meta))} />

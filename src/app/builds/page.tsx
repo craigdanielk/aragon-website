@@ -1,5 +1,6 @@
 import { Container, PageHeader } from "@/design/components";
 import { BuildsContent } from "./builds-content";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata = {
   title: "Repositories",
@@ -13,7 +14,9 @@ export default function BuildsPage() {
         The code behind the work: mostly the system behind this site, a few things it made, and one product for lawn bowlers. Where the code is
         public there is a link. Where it is not, you will have to take my word for it.
       </PageHeader>
-      <BuildsContent />
+      <div {...studioSection("builds")}>
+        <BuildsContent />
+      </div>
     </Container>
   );
 }

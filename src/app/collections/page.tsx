@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container, Mon } from "@/design/components";
 import { agentItems, getPostItems, projectItems, toolItems } from "@/store/catalogue";
 import { collections, type CollectionId } from "@/store/collections";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata = {
   title: "Collections",
@@ -15,8 +16,8 @@ export default async function CollectionsPage() {
   const count = (id: CollectionId) => all.filter((i) => i.collection === id).length;
   return (
     <Container className="pb-20 sm:pb-28">
-      <h1 className="pt-10 pb-8 text-heading sm:pt-16 sm:pb-10 sm:text-[3.5rem] sm:leading-none sm:tracking-[-0.05em]">Collections</h1>
-      <ul className="border-t border-contour">
+      <h1 {...studioSection("intro")} className="pt-10 pb-8 text-heading sm:pt-16 sm:pb-10 sm:text-[3.5rem] sm:leading-none sm:tracking-[-0.05em]">Collections</h1>
+      <ul {...studioSection("collections")} className="border-t border-contour">
         {[...collections, { id: "all" as const, name: "The whole wall", line: "Every build, every post and every agent, in one place.", href: "/collections/all", crest: "all" }].map((c) => (
           <li key={c.id} className="border-b border-line">
             <Link href={c.href} className="group grid grid-cols-[3.5rem_1fr_auto] items-center gap-5 py-5 sm:grid-cols-[4.5rem_1fr_1.4fr_auto] sm:gap-8">

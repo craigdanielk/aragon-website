@@ -4,6 +4,7 @@ import { postItem } from "@/store/catalogue";
 import { CollectionHeader } from "@/store/components/collection-header";
 import { ItemGrid } from "@/store/components/item-card";
 import { PILLARS } from "@/lib/types";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   searchParams: Promise<{ pillar?: string }>;
@@ -44,15 +45,17 @@ export default async function BlogPage({ searchParams }: Props) {
       />
       </div>
 
-      {filtered.length > 0 ? (
-        <div className="mt-6 sm:mt-8">
-          <ItemGrid items={filtered.map((p) => postItem(p.meta))} level={2} />
-        </div>
-      ) : (
-        <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>
-          Either it has not been written, or the link is wrong.
-        </EmptyState>
-      )}
+      <div {...studioSection("posts")}>
+        {filtered.length > 0 ? (
+          <div className="mt-6 sm:mt-8">
+            <ItemGrid items={filtered.map((p) => postItem(p.meta))} level={2} />
+          </div>
+        ) : (
+          <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>
+            Either it has not been written, or the link is wrong.
+          </EmptyState>
+        )}
+      </div>
     </Container>
   );
 }

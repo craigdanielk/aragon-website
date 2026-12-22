@@ -5,6 +5,7 @@ import { projectItems, toolItems } from "@/store/catalogue";
 import { TOOLS, isTool, toolIds, type Tool } from "@/store/tools";
 import { ItemGrid } from "@/store/components/item-card";
 import { ToolMark } from "@/store/components/tool-mark";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,7 +30,7 @@ export default async function ToolPage({ params }: Props) {
 
   return (
     <Container className="pb-20 sm:pb-28">
-      <header className="flex flex-wrap items-center gap-6 pt-10 pb-8 sm:gap-8 sm:pt-16 sm:pb-10">
+      <header {...studioSection("intro")} className="flex flex-wrap items-center gap-6 pt-10 pb-8 sm:gap-8 sm:pt-16 sm:pb-10">
         {(tool.icon || tool.file) && (
           <span className="grid size-24 place-items-center rounded-panel border border-contour bg-raised sm:size-32">
             <ToolMark id={slug} colour className="size-1/2" />
@@ -43,7 +44,7 @@ export default async function ToolPage({ params }: Props) {
           </p>
         </div>
       </header>
-      <div className="border-t border-contour pt-6 sm:pt-8">
+      <div {...studioSection("projects")} className="border-t border-contour pt-6 sm:pt-8">
         {items.length ? (
           <ItemGrid items={items} level={2} eager={2} />
         ) : (
@@ -53,7 +54,7 @@ export default async function ToolPage({ params }: Props) {
         )}
       </div>
       {neighbours.length > 0 && (
-        <section className="mt-16 border-t border-contour pt-4 sm:mt-24">
+        <section {...studioSection("more-tools")} className="mt-16 border-t border-contour pt-4 sm:mt-24">
           <h2 className="mb-5 text-lead font-semibold tracking-[-0.02em]">More in {tool.group}</h2>
           <ItemGrid items={neighbours} columns="small" />
         </section>

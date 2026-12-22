@@ -2,6 +2,7 @@ import { Container } from "@/design/components";
 import { agentItems } from "@/store/catalogue";
 import { CollectionHeader } from "@/store/components/collection-header";
 import { ItemGrid } from "@/store/components/item-card";
+import { studioSection } from "@/lib/aurelix/section";
 
 /** Grouped by job. Anything not listed lands in the last group, so a new agent never goes missing. */
 const GROUPS = [
@@ -31,7 +32,7 @@ export function AgentsContent() {
       />
       <div className="grid gap-12 sm:gap-16">
         {groups.map((g) => (
-          <section key={g.title} className="border-t border-contour pt-4">
+          <section key={g.title} {...studioSection(g.title.toLowerCase().replace(" ", "-"))} className="border-t border-contour pt-4">
             <div className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 className="text-lead font-semibold tracking-[-0.02em]">{g.title}</h2>
               <p className="text-small text-fg-muted">{g.intro}</p>

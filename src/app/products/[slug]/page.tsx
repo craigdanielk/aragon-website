@@ -8,6 +8,7 @@ import { getCollection } from "@/store/collections";
 import { getProject, projects } from "@/store/projects";
 import { ItemGrid } from "@/store/components/item-card";
 import { ProductView } from "@/store/components/product-view";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -56,8 +57,10 @@ export default async function ProductPage({ params }: Props) {
   return (
     <Container className="pt-6 pb-20 sm:pt-10 sm:pb-28">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
-      <ProductView project={p} />
-      <section className="mt-20 sm:mt-28">
+      <div {...studioSection("intro")}>
+        <ProductView project={p} />
+      </div>
+      <section {...studioSection("related")} className="mt-20 sm:mt-28">
         <h2 className="mb-6 text-title">{related.every((r) => r.collection === p.collection) ? `More from ${collection.name}` : "You may also want to see"}</h2>
         <ItemGrid items={related} />
       </section>

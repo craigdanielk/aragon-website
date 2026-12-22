@@ -5,6 +5,7 @@ import { agents } from "@/lib/agents";
 import { getBlogPosts, toCard } from "@/lib/content";
 import { Seal } from "@/store/components/seal";
 import { LiveExamples } from "./live-examples";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata: Metadata = {
   title: "Brand kit",
@@ -67,7 +68,7 @@ export default async function BrandPage() {
         </nav>
       </Container>
 
-      <div id="logo" className="border-y border-contour bg-raised">
+      <div id="logo" {...studioSection("logo")} className="border-y border-contour bg-raised">
         <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr]">
           <LogoMark className="mx-auto w-44 sm:w-64" />
           <div className="grid gap-4">
@@ -80,7 +81,7 @@ export default async function BrandPage() {
         </Container>
       </div>
 
-      <Section>
+      <Section {...studioSection("logo-versions")}>
         <div className="grid gap-4 md:grid-cols-3">
           <div className="grid h-44 place-items-center rounded-panel border border-contour bg-raised"><Logo className="text-title" /></div>
           <div className="grid h-44 place-items-center rounded-panel border border-contour bg-raised"><Logo mono className="text-title" /></div>
