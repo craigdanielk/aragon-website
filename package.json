@@ -30,6 +30,7 @@
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/mdx": "^2.0.13",
@@ -38,6 +39,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "magic-string": "^0.30.21",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
