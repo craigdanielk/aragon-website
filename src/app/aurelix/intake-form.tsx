@@ -40,8 +40,6 @@ const FEATURES = [
 
 interface FormData {
   target_url: string;
-  api_key: string;
-  admin_login: string;
   industry_preset: string;
   design_references: string;
   required_features: string[];
@@ -56,8 +54,6 @@ export function IntakeForm() {
   const [error, setError] = useState("");
   const [form, setForm] = useState<FormData>({
     target_url: "",
-    api_key: "",
-    admin_login: "",
     industry_preset: "ecommerce",
     design_references: "",
     required_features: [],
@@ -200,33 +196,6 @@ export function IntakeForm() {
             <p className="text-xs text-neutral-500 mt-1">
               The Shopify store or website URL to build from
             </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <label className={labelClass}>
-                API Key {optionalBadge}
-              </label>
-              <input
-                type="text"
-                value={form.api_key}
-                onChange={(e) => update("api_key", e.target.value)}
-                className={inputClass}
-                placeholder="shpat_xxxxx"
-              />
-            </div>
-            <div>
-              <label className={labelClass}>
-                Admin Login URL {optionalBadge}
-              </label>
-              <input
-                type="text"
-                value={form.admin_login}
-                onChange={(e) => update("admin_login", e.target.value)}
-                className={inputClass}
-                placeholder="https://store.myshopify.com/admin"
-              />
-            </div>
           </div>
         </fieldset>
 
