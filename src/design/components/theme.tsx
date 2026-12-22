@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
@@ -36,6 +36,18 @@ export function useTheme() {
 
 export function ThemeToggle() {
   const { toggle } = useTheme();
+  // If React has to redraw the whole page, it replaces the html element and the
+  // class themeScript put there. This puts it back before anything is painted.
+  useLayoutEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("theme");
+    } catch {
+      // Private browsing: fall back to the system setting.
+    }
+    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark);
+  }, []);
   return (
     <button
       type="button"
