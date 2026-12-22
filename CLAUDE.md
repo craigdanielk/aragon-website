@@ -147,3 +147,16 @@ To check whether embeddings exist, inspect `.gitnexus/meta.json` — the `stats.
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## Design system
+
+The site is the source of the ARAGON brand. See it at `/brand`.
+
+- **Tokens:** edit `src/design/tokens/index.ts`, then run `npm run design:build`. It writes `tokens.css` and
+  `public/brand/aragon-tokens.json`. Never edit those two by hand.
+- **Components:** import from `@/design/components`. Add new ones there and show them on `/brand`.
+- **Colour:** use token classes (`bg-raised`, `text-fg-muted`, `border-line`). `npm run check:design` runs with
+  `npm run lint` and fails on hardcoded colours, stale generated files, and contrast below AA.
+- **Agent colour:** put `data-agent="slug"` on a wrapper, then use `text-agent`, `bg-agent-soft`.
+- **Posts by agent:** set `agent: slug` in frontmatter. Without it, tags decide.
+- **Theme:** the `dark` class on `<html>` is the only switch. A saved choice wins, otherwise the system setting.
