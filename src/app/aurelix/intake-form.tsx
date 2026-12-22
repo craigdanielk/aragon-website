@@ -40,8 +40,6 @@ const FEATURES = [
 
 interface FormData {
   target_url: string;
-  api_key: string;
-  admin_login: string;
   industry_preset: string;
   design_references: string;
   required_features: string[];
@@ -56,8 +54,6 @@ export function IntakeForm() {
   const [error, setError] = useState("");
   const [form, setForm] = useState<FormData>({
     target_url: "",
-    api_key: "",
-    admin_login: "",
     industry_preset: "ecommerce",
     design_references: "",
     required_features: [],
@@ -145,10 +141,6 @@ export function IntakeForm() {
             placeholder="https://your-store.myshopify.com"
             hint="A Shopify store or any other website."
           />
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Input label="API key" type="password" autoComplete="off" optional value={form.api_key} onChange={(e) => update("api_key", e.target.value)} />
-            <Input label="Admin login URL" type="url" optional value={form.admin_login} onChange={(e) => update("admin_login", e.target.value)} placeholder="https://store.myshopify.com/admin" />
-          </div>
           <Select label="Industry" options={INDUSTRY_PRESETS} value={form.industry_preset} onChange={(e) => update("industry_preset", e.target.value)} />
         </fieldset>
 
