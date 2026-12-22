@@ -1,20 +1,19 @@
-import Link from "next/link";
+import { AgentPortrait, ButtonLink, Container } from "@/design/components";
 
 export default function NotFound() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-32 text-center">
-      <h1 className="text-6xl font-bold text-neutral-100 font-mono mb-4">
-        404
-      </h1>
-      <p className="text-lg text-neutral-400 mb-8">
-        Page not found. The route you requested does not exist.
-      </p>
-      <Link
-        href="/"
-        className="px-6 py-3 text-base font-medium rounded-md bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] transition-colors"
-      >
-        Back to Home
-      </Link>
-    </div>
+    <Container className="grid items-end gap-10 pt-16 lg:grid-cols-[1.3fr_1fr] lg:pt-24">
+      <div className="grid justify-items-start gap-6 lg:pb-24">
+        <h1 className="max-w-[16ch] text-[2.5rem] leading-none font-[680] tracking-[-0.034em] sm:text-display">There is nothing at this address</h1>
+        <p className="max-w-[48ch] text-lead text-fg-muted">
+          RECON has looked twice. Either the page moved, or the link was wrong to begin with.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/" size="lg">Go to the front page</ButtonLink>
+          <ButtonLink href="/blog" size="lg" variant="secondary">Read the writing</ButtonLink>
+        </div>
+      </div>
+      <AgentPortrait slug="recon" className="mx-auto w-full max-w-80 lg:max-w-none" />
+    </Container>
   );
 }

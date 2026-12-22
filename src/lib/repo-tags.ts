@@ -1,6 +1,6 @@
 /**
  * Repo IP tag data — sourced from Supabase artifacts table (artifact_type='repo_ip_tag').
- * Falls back to static data derived from portfolio.ts if Supabase is unavailable.
+ * Falls back to the public repositories in portfolio.ts if Supabase is unavailable.
  */
 
 import { getPublicSupabaseClient } from "./supabase-public";
@@ -19,32 +19,13 @@ export interface TaggedRepo {
   scoreData: Record<string, number>;
 }
 
-const TAG_LABELS: Record<RepoTag, string> = {
-  "open-source": "Open Source",
-  "licensed-open-source": "Licensed",
-  "ip-private": "IP Portfolio",
-};
-
-const TAG_COLORS: Record<RepoTag, string> = {
-  "open-source": "bg-emerald-900/40 text-emerald-400 border-emerald-500/20",
-  "licensed-open-source": "bg-blue-900/40 text-blue-400 border-blue-500/20",
-  "ip-private": "bg-amber-900/40 text-amber-400 border-amber-500/20",
-};
-
-export { TAG_LABELS, TAG_COLORS };
-
-/** Fallback: treat all portfolio repos as open-source showcase items. */
+/** Without the database we only know which repositories are public. We do not guess at licences. */
 function staticFallback(): TaggedRepo[] {
-  return portfolioRepos.map((r) => ({
-    name: r.name,
-    description: r.description,
-    tag: "open-source" as RepoTag,
-    githubUrl: r.github,
-    language: r.techStack[0] ?? "",
-    stars: 0,
-    license: "MIT",
-    scoreData: {},
-  }));
+  return portfolioRepos.flatMap((r) =>
+    r.github
+      ? [{ name: r.name, description: r.description, tag: "open-source" as const, githubUrl: r.github, language: r.techStack[0] ?? "", stars: 0, license: "", scoreData: {} }]
+      : [],
+  );
 }
 
 /** Fetch tagged repos from Supabase artifacts table. */
@@ -98,6 +79,6 @@ export async function getPrivateRepos(): Promise<TaggedRepo[]> {
   } catch {
     // fallthrough
   }
-  // Static fallback: use all portfolio repos as IP examples
-  return staticFallback().map((r) => ({ ...r, tag: "ip-private" as RepoTag }));
+  // Which repositories count as private is only recorded in the database. Without it, say nothing.
+  return [];
 }
