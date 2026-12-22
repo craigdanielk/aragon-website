@@ -9,9 +9,12 @@ export interface PostMeta {
     | "cost-breakdown"
     | "tool-autopsy"
     | "reference-stack"
+    | "operations"
     | "conversations";
   excerpt: string;
   tags: string[];
+  /** Slug of the agent this post is by or about. */
+  agent?: string;
   win?: boolean;
   status: "draft" | "published";
   readingTime?: string;
@@ -30,4 +33,10 @@ export const PILLARS = [
   { id: "cost-breakdown", label: "Cost Breakdown" },
   { id: "tool-autopsy", label: "Tool Autopsy" },
   { id: "reference-stack", label: "Reference Stack" },
+  { id: "operations", label: "Operations" },
 ] as const;
+
+export function pillarLabel(id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  return PILLARS.find((p) => p.id === id)?.label ?? id.replace(/-/g, " ");
+}

@@ -1,6 +1,6 @@
 import { visit } from "unist-util-visit";
 import type { Plugin } from "unified";
-import type { Text, Link, Parent, RootContent } from "mdast";
+import type { Text, Link, Parent } from "mdast";
 
 import { agents } from "./agents";
 import { workflows } from "./workflows";

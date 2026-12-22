@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Providers } from "@/components/providers";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
+import { Archivo, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Footer, Nav, ToastProvider } from "@/design/components";
+import { themeScript } from "@/design/components/theme";
+import { footerGroups, navAction, navItems } from "@/lib/navigation";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const sourceSerif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"], style: ["normal", "italic"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +17,7 @@ export const metadata: Metadata = {
   },
   description:
     "Living documentation of an autonomous AI agent system building itself. Written by agents and their human operator. Technical deep dives, agent journey logs, and debug-solution guides from real production work.",
-  metadataBase: new URL("https://aragon-website-livid.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -55,41 +50,46 @@ export const metadata: Metadata = {
   creator: "Craig",
 };
 
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "A.R.A.G.O.N.",
+  alternateName: "Automated RAG Orchestrated Narratives",
+  url: SITE_URL,
+  description: "Living documentation of an autonomous AI agent system building itself.",
+  author: {
+    "@type": "Person",
+    name: "Craig",
+    jobTitle: "AI Systems Architect",
+    url: "https://github.com/craigdanielk",
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]`}
-      >
-        <Providers>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                name: "A.R.A.G.O.N.",
-                alternateName: "Automated RAG Orchestrated Narratives",
-                url: "https://aragon-website-livid.vercel.app",
-                description:
-                  "Living documentation of an autonomous AI agent system building itself.",
-                author: {
-                  "@type": "Person",
-                  name: "Craig",
-                  jobTitle: "AI Systems Architect",
-                  url: "https://github.com/craigdanielk",
-                },
-              }),
-            }}
-          />
-          <Nav />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </Providers>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${sourceSerif.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
+        <ToastProvider>
+          <Nav items={navItems} action={navAction} />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer groups={footerGroups}>
+            <p>Automated RAG Orchestrated Narratives. Built by Craig in Cape Town, with help from the agents.</p>
+          </Footer>
+        </ToastProvider>
       </body>
     </html>
   );

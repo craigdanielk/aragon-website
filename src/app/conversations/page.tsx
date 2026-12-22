@@ -1,5 +1,5 @@
-import { getConversationPosts } from "@/lib/content";
-import { PostCard } from "@/components/post-card";
+import { getConversationPosts, toCard } from "@/lib/content";
+import { ButtonLink, Container, EmptyState, PageHeader, PostCard } from "@/design/components";
 
 export const metadata = {
   title: "Conversations with Claude",
@@ -11,26 +11,21 @@ export default function ConversationsPage() {
   const posts = getConversationPosts();
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16">
-      <header className="mb-10">
-        <h1 className="text-xl text-neutral-100 mb-2">
-          Conversations with Claude
-        </h1>
-        <p className="text-sm text-neutral-500">
-          The human side of building an AI system. What happened, what
-          frustrated me, what clicked, what I learned.
-        </p>
-      </header>
-
+    <Container className="pb-24">
+      <PageHeader title="Conversations with Claude">
+        The human side of building an AI system. What happened, what frustrated me, what clicked, and what I learned.
+      </PageHeader>
       {posts.length > 0 ? (
-        posts.map((post) => (
-          <PostCard key={post.meta.slug} post={post.meta} />
-        ))
+        <div className="divide-y divide-line">
+          {posts.map((post) => (
+            <PostCard key={post.meta.slug} post={toCard(post.meta)} headingLevel={2} />
+          ))}
+        </div>
       ) : (
-        <p className="text-sm text-neutral-600 font-mono">
-          First conversation coming soon.
-        </p>
+        <EmptyState title="None published yet" action={<ButtonLink href="/blog" variant="secondary">Read the blog instead</ButtonLink>}>
+          There have been plenty of conversations. None of them are edited enough to put here.
+        </EmptyState>
       )}
-    </div>
+    </Container>
   );
 }
