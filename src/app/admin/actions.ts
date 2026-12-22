@@ -148,7 +148,9 @@ export async function movePost(form: FormData): Promise<void> {
 }
 
 function refreshPublicPages(slug: string) {
-  for (const path of ["/", "/blog", `/blog/${slug}`, "/sitemap.xml"]) revalidatePath(path);
+  // Posts also appear on agent pages, the brand page and beside other posts.
+  revalidatePath("/", "layout");
+  for (const path of [`/blog/${slug}`, "/sitemap.xml"]) revalidatePath(path);
 }
 
 export async function saveAgent(_: FormState, form: FormData): Promise<FormState> {

@@ -8,9 +8,18 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import matter from "gray-matter";
+import { agents } from "../src/lib/agents.ts";
+import { cleanExcerpt } from "../src/lib/excerpt.ts";
 
 const apply = process.argv.includes("--apply");
 const dir = path.join(import.meta.dirname, "../content/blog");
+
+/** The same rule the site uses: a named agent, or the only agent among the tags. */
+function agentFor(data) {
+  if (data.agent) return String(data.agent).toLowerCase();
+  const named = agents.filter((a) => a.slug !== "aragon" && (data.tags ?? []).includes(a.slug));
+  return named.length === 1 ? named[0].slug : "aragon";
+}
 
 const posts = readdirSync(dir).filter((f) => f.endsWith(".mdx")).sort().map((file) => {
   const { data, content } = matter(readFileSync(path.join(dir, file), "utf8"));
@@ -21,13 +30,13 @@ const posts = readdirSync(dir).filter((f) => f.endsWith(".mdx")).sort().map((fil
     status: data.status ?? "published",
     content: {
       title: data.title,
-      excerpt: data.excerpt ?? "",
+      excerpt: cleanExcerpt(data.excerpt ?? ""),
       pillar: data.pillar,
       tags: data.tags ?? [],
-      // The files name no author. They came from the content engine, so none is
+      // Few files name an author. They came from the content engine, so none is
       // put down as Craig's own; correct any that are when reviewing.
       author_type: "agent",
-      agent: "aragon",
+      agent: agentFor(data),
       body: content,
       hero_image: data.heroImage ?? null,
       og_image: data.ogImage ?? null,

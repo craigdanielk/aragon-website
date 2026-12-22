@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AgentChip, Container, PageHeader, PostCard, Prose, Table, TextLink } from "@/design/components";
 import { jsonLd } from "@/lib/json-ld";
-import { getPostBySlug, toCard } from "@/lib/content";
+import { getBlogPosts, toCard } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Agentic Workflow Architecture | A.R.A.G.O.N.",
@@ -149,8 +149,13 @@ const dispatchExample = `{
   "estimated_cost": "$4.20"
 }`;
 
+// Shows published posts. Publishing refreshes it at once; this is the safety net.
+export const revalidate = 300;
+
 export default async function ArchitecturePage() {
-  const posts = (await Promise.all(related.map((slug) => getPostBySlug("blog", slug)))).flatMap((p) => p ?? []);
+  // Not getPostBySlug: during a database outage a missing post there fails the whole page.
+  const all = await getBlogPosts();
+  const posts = related.flatMap((slug) => all.find((p) => p.meta.slug === slug) ?? []);
 
   return (
     <>

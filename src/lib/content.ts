@@ -3,21 +3,12 @@ import path from "path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
 import { agents, getAgent } from "./agents";
+import { cleanExcerpt } from "./excerpt";
 import { pillarLabel, type PostMeta, type Post } from "./types";
 import { loadPublished } from "./aragon/published";
 import { loadPreview } from "./aragon/preview";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
-
-/** Some excerpts were cut off mid-word when they were generated. End those on a whole sentence or word. */
-function cleanExcerpt(raw: string): string {
-  const text = raw.replace(/[*_`]{1,2}([^*_`]+)[*_`]{1,2}/g, "$1").trim();
-  if (!text.endsWith("...")) return text;
-  const cut = text.slice(0, -3);
-  const sentence = cut.match(/^.*[.!?](?=\s)/)?.[0];
-  if (sentence && sentence.length > 60) return sentence;
-  return cut.replace(/[\s,;:\u2014-]+\S*$/, "") + "\u2026";
-}
 
 function getPostsFromDir(section: "blog" | "conversations"): Post[] {
   const dir = path.join(CONTENT_DIR, section);

@@ -39,6 +39,9 @@ const jump = [
 
 const ratio = (fg: ColorRole, bg: ColorRole, theme: "light" | "dark") => contrast(color[fg][theme], color[bg][theme]);
 
+// Shows published posts. Publishing refreshes it at once; this is the safety net.
+export const revalidate = 300;
+
 export default async function BrandPage() {
   const post = (await getBlogPosts())[0];
 
