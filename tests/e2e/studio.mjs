@@ -1,9 +1,9 @@
 // The site inside a stand-in Aurelix Studio, and inside a page that is not it.
 import assert from "node:assert/strict";
 import http from "node:http";
+import { PORTS } from "../support/ports.mjs";
 
-const STUDIO_PORT = 4315;
-const OTHER_PORT = 4316;
+const { studio: STUDIO_PORT, other: OTHER_PORT } = PORTS;
 export const STUDIO = `http://localhost:${STUDIO_PORT}`;
 const OTHER = `http://localhost:${OTHER_PORT}`;
 
@@ -24,9 +24,9 @@ const HOST = `<!doctype html><body style="margin:0"><script>
   window.tell = (message) => f.contentWindow.postMessage(message, "*");
 </script>`;
 
-const listen = (port) => new Promise((resolve) => {
+const listen = (port) => new Promise((resolve, reject) => {
   const server = http.createServer((_, res) => res.writeHead(200, { "Content-Type": "text/html" }).end(HOST));
-  server.listen(port, () => resolve(server));
+  server.once("error", reject).listen(port, () => resolve(server));
 });
 const last = (page) => page.evaluate(() => got.filter((m) => m.type === "AURELIX_GEOMETRY").at(-1));
 

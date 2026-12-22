@@ -6,12 +6,14 @@ import { execFile, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { promisify } from "node:util";
 import { ROOT } from "../support/local-db.mjs";
+import { PORTS, assertPortsFree } from "../support/ports.mjs";
 import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
 import { startStack } from "./stack.mjs";
 import { STUDIO, studioChecks } from "./studio.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core");
-const PORT = 4312;
+const PORT = PORTS.site;
+await assertPortsFree();
 const SITE = `http://localhost:${PORT}`;
 const SECRET = "local-import-secret-that-is-32-characters-long";
 const PASSWORD = "correct-horse-battery";
@@ -36,17 +38,22 @@ async function serve(env) {
   await promisify(execFile)(build.file, build.args, build.options).catch((error) => {
     throw new Error(`Build failed:\n${error.stdout}\n${error.stderr}`);
   });
-  if (await fetch(SITE).then(() => true, () => false)) throw new Error(`Another server is using port ${PORT}`);
   const start = next(["start", "-p", String(PORT)], env);
   const server = spawn(start.file, start.args, { ...start.options, stdio: ["ignore", "ignore", "pipe"] });
   const kill = () => server.kill();
   process.on("exit", kill);
   let log = "";
   server.stderr.on("data", (d) => (log += d));
+  const ours = () => {
+    if (server.exitCode !== null) throw new Error(`The site stopped:\n${log}`);
+  };
   for (let i = 0; !(await fetch(`${SITE}/robots.txt`).then((r) => r.ok, () => false)); i++) {
+    ours();
     if (i > 100) throw new Error(`The site did not start:\n${log}`);
     await new Promise((r) => setTimeout(r, 100));
   }
+  await new Promise((r) => setTimeout(r, 300));
+  ours(); // Someone else may have answered while ours failed to get the port.
   return { log: () => log, stop: () => new Promise((r) => { server.on("close", r); server.kill(); }) };
 }
 

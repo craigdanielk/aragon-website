@@ -6,10 +6,10 @@ import { readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { ROOT, startLocalDb } from "../support/local-db.mjs";
+import { PORTS } from "../support/ports.mjs";
 
 const JWT_SECRET = "local-test-only-secret-that-is-long-enough";
-const API_PORT = 4313;
-const PGRST_PORT = 4314;
+const { api: API_PORT, postgrest: PGRST_PORT } = PORTS;
 const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 const key = (role) => {
   const unsigned = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, exp: 4102444800 })}`;
