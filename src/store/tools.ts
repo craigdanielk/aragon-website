@@ -56,3 +56,19 @@ export const toolIds = Object.keys(TOOLS) as ToolId[];
 export const toolGroups: ToolGroup[] = ["Build", "Data and infrastructure", "Platforms", "AI", "Craft"];
 export const isTool = (id: string): id is ToolId => Object.hasOwn(TOOLS, id);
 export const getTool = (id: ToolId): Tool => TOOLS[id];
+
+/** Other ways a post may write a tool's name. */
+const ALSO: Partial<Record<ToolId, string[]>> = { postgres: ["Postgres"], gemini: ["Gemini"], next: ["NextJS"], tailwind: ["Tailwind"] };
+const byName = new Map(toolIds.flatMap((id) => [TOOLS[id].name, ...(ALSO[id] ?? [])].map((name): [string, ToolId] => [name, id])));
+// Longest first, so "Google Cloud" is not read as something shorter. Capitals count: "react" is also a verb.
+const pattern = new RegExp(`(?<![\\w-])(${[...byName.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(".", "\\.")).join("|")})(?![\\w-])`, "g");
+
+/** The tools a text names, most mentioned first. Code samples do not count. */
+export function namedTools(text: string): ToolId[] {
+  const seen = new Map<ToolId, number>();
+  for (const [name] of text.replace(/```[\s\S]*?```/g, " ").matchAll(pattern)) {
+    const id = byName.get(name)!;
+    seen.set(id, (seen.get(id) ?? 0) + 1);
+  }
+  return [...seen].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}

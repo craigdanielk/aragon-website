@@ -4,13 +4,6 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
-/**
- * Runs before first paint, so the page never flashes the wrong theme.
- * Paper is the default. A visitor who picks dark keeps it.
- */
-export const themeScript =
-  "try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}";
-
 const read = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");
 
 function subscribe(onChange: () => void) {

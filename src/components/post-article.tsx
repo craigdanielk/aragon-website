@@ -64,7 +64,7 @@ export async function PostArticle({ post }: { post: Post }) {
         <section {...studioSection("read-next")} className="border-t border-contour py-12 sm:py-16">
           <Container>
             <h2 className="mb-6 text-title">Read next</h2>
-            <ItemGrid items={next.map(({ meta }) => postItem(meta))} />
+            <ItemGrid items={next.map(postItem)} />
           </Container>
         </section>
       )}

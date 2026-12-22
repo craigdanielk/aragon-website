@@ -29,13 +29,13 @@ export function ToolMark({ id, colour, label, className }: { id: ToolId; colour?
 }
 
 /** A row of marks for a card: as many as fit on one line, then how many more there are. */
-export function ToolRow({ tools, max = 6 }: { tools: ToolId[]; max?: number }) {
+export function ToolRow({ tools, max = 6, says = "Built with" }: { tools: ToolId[]; max?: number; says?: string }) {
   const marked = tools.filter((id) => (TOOLS[id] as Tool).icon || (TOOLS[id] as Tool).file);
   const shown = marked.slice(0, max);
   const rest = tools.length - shown.length;
   return (
     <span className="flex items-center gap-2.5 text-fg">
-      <span className="sr-only">Built with {tools.map((id) => TOOLS[id].name).join(", ")}</span>
+      <span className="sr-only">{says} {tools.map((id) => TOOLS[id].name).join(", ")}</span>
       {shown.map((id) => (
         <ToolMark key={id} id={id} className="size-4" />
       ))}

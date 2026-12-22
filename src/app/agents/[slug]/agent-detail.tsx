@@ -101,7 +101,7 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
         <Container>
           <h2 className="mb-6 text-title">Posts about {agent.name}</h2>
           {posts.length > 0 ? (
-            <ItemGrid items={posts.map((p) => postItem(p.meta))} />
+            <ItemGrid items={posts.map((p) => postItem(p))} />
           ) : (
             <EmptyState
               title="Nobody has written about this one yet"

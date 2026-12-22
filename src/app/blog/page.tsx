@@ -48,7 +48,7 @@ export default async function BlogPage({ searchParams }: Props) {
       <div {...studioSection("posts")}>
         {filtered.length > 0 ? (
           <div className="mt-6 sm:mt-8">
-            <ItemGrid items={filtered.map((p) => postItem(p.meta))} level={2} />
+            <ItemGrid items={filtered.map((p) => postItem(p))} level={2} />
           </div>
         ) : (
           <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>

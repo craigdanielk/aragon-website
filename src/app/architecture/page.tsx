@@ -317,7 +317,7 @@ export default async function ArchitecturePage() {
       <section {...studioSection("related-posts")} className="border-t border-contour py-12 sm:py-16">
         <Container>
           <h2 className="mb-6 text-title">Related posts</h2>
-          <ItemGrid items={posts.map((p) => postItem(p.meta))} />
+          <ItemGrid items={posts.map((p) => postItem(p))} />
         </Container>
       </section>
     </>

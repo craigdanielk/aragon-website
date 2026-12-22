@@ -5,6 +5,7 @@ import { formatDate } from "@/design/components/post-card";
 import type { Item } from "../catalogue";
 import { statusLabel, type Project } from "../projects";
 import { TOOLS, type Tool } from "../tools";
+import { PostCover } from "./post-cover";
 import { Print } from "./print";
 import { Seal } from "./seal";
 import { ToolMark, ToolRow } from "./tool-mark";
@@ -70,26 +71,17 @@ export function ItemCard({ item, sizes = WALL, priority, level = 3 }: ItemCardPr
     const { post } = item;
     return (
       <article className={sheet}>
-        <div className={cx(picture, "grid aspect-4/5 content-between bg-canvas p-4 sm:p-5")}>
-          <H className="relative text-body leading-[1.2] font-semibold tracking-[-0.025em] text-pretty sm:text-title sm:leading-[1.15] lg:text-lead xl:text-title">
-            <Link href={item.href} className="line-clamp-6">{item.name}</Link>
-          </H>
-          <span className="flex items-end justify-between gap-2">
-            <span className="flex items-baseline gap-1.5">
-              <span className="text-[3rem] leading-[0.8] font-semibold tracking-[-0.06em] tabular-nums sm:text-[4.5rem]">{parseInt(post.readingTime ?? "", 10) || 1}</span>
-              <span className="text-small text-fg-muted">min</span>
-            </span>
-            {item.crest && <Mon id={item.crest} className="w-1/4" />}
-          </span>
-        </div>
+        <span className={cx(picture, "aspect-4/5")}><PostCover cover={item.cover} /></span>
         <div className="grid content-between gap-4 p-3 sm:p-4">
-          <p className="line-clamp-2 text-small text-fg-muted">{item.line}</p>
-          <p className="flex flex-wrap items-center justify-between gap-x-3 text-meta text-fg-muted">
-            <span>{post.category ?? "Post"}</span>
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-          </p>
+          <div className="grid gap-1">
+            <H className="font-semibold tracking-[-0.02em] text-pretty max-sm:text-small"><Link href={item.href} className={cx(cover, "line-clamp-5")}>{item.name}</Link></H>
+            <p className="text-small text-fg-muted">{post.category ?? "Post"}{post.readingTime && <span className="max-sm:hidden">, {post.readingTime}</span>}</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {item.tools.length > 0 && <ToolRow tools={item.tools} max={4} says="Mentions" />}
+            <time dateTime={post.date} className="text-meta text-fg-muted">{formatDate(post.date)}</time>
+          </div>
         </div>
-        <Link href={item.href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />
       </article>
     );
   }

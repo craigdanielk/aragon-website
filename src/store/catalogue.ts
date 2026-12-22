@@ -1,9 +1,10 @@
 import { agents } from "@/lib/agents";
-import { getBlogPosts, getPostAgent, toCard } from "@/lib/content";
-import type { PostMeta } from "@/lib/types";
+import { getBlogPosts, toCard } from "@/lib/content";
+import type { Post as PostSource } from "@/lib/types";
 import type { CollectionId } from "./collections";
 import { projects, type Project } from "./projects";
-import { TOOLS, toolIds, type ToolId } from "./tools";
+import type { CoverFacts } from "./components/post-cover";
+import { TOOLS, namedTools, toolIds, type ToolId } from "./tools";
 
 type Post = ReturnType<typeof toCard>;
 export type Agent = (typeof agents)[number];
@@ -19,7 +20,7 @@ interface Base {
 }
 export type Item =
   | (Base & { kind: "project"; project: Project })
-  | (Base & { kind: "post"; post: Post; /** The agent who wrote it, if one did. */ crest?: string })
+  | (Base & { kind: "post"; post: Post; cover: CoverFacts; /** Tools the text names. */ tools: ToolId[] })
   | (Base & { kind: "agent"; agent: Agent })
   | (Base & { kind: "tool"; tool: ToolId; uses: number });
 
@@ -47,16 +48,18 @@ export const toolItems: Item[] = toolIds
   })
   .sort((a, b) => b.uses - a.uses);
 
-export function postItem(meta: PostMeta): Extract<Item, { kind: "post" }> {
+export function postItem({ meta, content }: PostSource): Extract<Item, { kind: "post" }> {
   const post = toCard(meta);
+  const tools = namedTools(`${meta.title}. ${meta.excerpt} ${content}`);
   return {
     kind: "post", id: meta.slug, name: meta.title, line: meta.excerpt, href: post.href, collection: "writing", post,
-    crest: getPostAgent(meta)?.slug,
-    haystack: hay(meta.title, meta.excerpt, post.category, post.agent?.name, ...meta.tags),
+    cover: { slug: meta.slug, sections: content.match(/^## /gm)?.length ?? 0 },
+    tools,
+    haystack: hay(meta.title, meta.excerpt, post.category, post.agent?.name, ...meta.tags, ...tools.map((t) => TOOLS[t].name)),
   };
 }
 
-export const getPostItems = async () => (await getBlogPosts()).map(({ meta }) => postItem(meta));
+export const getPostItems = async () => (await getBlogPosts()).map(postItem);
 
 /** Every item in the store, posts from the database included. */
 export async function getCatalogue(): Promise<Item[]> {

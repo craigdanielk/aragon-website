@@ -194,6 +194,7 @@ The public site is laid out like a Shopify store. It has no prices, stock, revie
 - **Tools and logos:** `src/store/tools.ts`, then `npm run logos:build`. Record every new logo's source and licence in
   `docs/LOGOS.md`. No official mark, or terms that ask for permission: show the name as text. Never draw one.
 - **Collections, filters, search:** `src/store/collections.ts`, `filter.ts`, `rank.ts`. Filters live in the address.
+- **Post covers:** `src/store/components/post-cover.tsx` draws one from each post's address and section count. Nothing to upload.
 - **Product panel:** `src/app/@modal/(.)products/[slug]` opens a tile over the page. The same address opened directly is the full page.
 - **Names that must not appear:** `tests/unit/exclusions.test.mjs` keeps hashes of them. This repository is public, so never
   write one down, not even in a comment.

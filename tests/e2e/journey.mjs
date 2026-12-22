@@ -435,12 +435,7 @@ async function withDatabase(browser) {
         }
         await seen.close();
       }
-      // React #418: on pages rendered per request, React can start before the page has
-      // fully arrived, and then draws it again. Rare, and the theme check above covers the
-      // one lasting effect it had, so it is shown, not failed.
-      const [redrawn, broken] = [problems.filter((x) => x.includes("#418")), problems.filter((x) => !x.includes("#418"))];
-      if (redrawn.length) console.log(`note: React redrew ${redrawn.length} page(s): ${redrawn.map((x) => x.split(":")[0]).join(", ")}`);
-      assert.deepEqual(broken, []);
+      assert.deepEqual(problems, []);
     });
 
     await step("the public forms still work, and keep no login details", async () => {
