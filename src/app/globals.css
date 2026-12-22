@@ -19,6 +19,20 @@
   --accent-blue-glow: var(--ar-accent-soft);
 }
 
+/* One screen. Framed in the Aurelix Studio the frame is as tall as the page, so a real
+   viewport unit would make the two grow each other for ever. */
+:root {
+  --screen-h: 100vh;
+}
+
+:root[data-framed] {
+  --screen-h: 900px;
+}
+
+:root[data-framed] body {
+  min-height: 0;
+}
+
 @layer base {
   html {
     scroll-padding-top: 5rem;
