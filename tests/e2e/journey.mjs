@@ -36,8 +36,11 @@ async function serve(env) {
   await promisify(execFile)(build.file, build.args, build.options).catch((error) => {
     throw new Error(`Build failed:\n${error.stdout}\n${error.stderr}`);
   });
+  if (await fetch(SITE).then(() => true, () => false)) throw new Error(`Another server is using port ${PORT}`);
   const start = next(["start", "-p", String(PORT)], env);
   const server = spawn(start.file, start.args, { ...start.options, stdio: ["ignore", "ignore", "pipe"] });
+  const kill = () => server.kill();
+  process.on("exit", kill);
   let log = "";
   server.stderr.on("data", (d) => (log += d));
   for (let i = 0; !(await fetch(`${SITE}/robots.txt`).then((r) => r.ok, () => false)); i++) {
