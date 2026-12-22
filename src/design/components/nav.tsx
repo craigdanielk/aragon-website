@@ -7,6 +7,7 @@ import { ButtonLink } from "./button";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme";
 import { cx } from "./cx";
+import { studioSection } from "@/lib/aurelix/section";
 
 export interface NavItem {
   href: string;
@@ -29,6 +30,7 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
 
   return (
     <header
+      {...studioSection("site-header")}
       className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm"
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !open) return;

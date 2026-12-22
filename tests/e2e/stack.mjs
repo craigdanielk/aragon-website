@@ -30,6 +30,16 @@ export async function startStack() {
       PGRST_SERVER_HOST: "127.0.0.1", PGRST_LOG_LEVEL: "crit",
     },
   });
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    rest.kill();
+    proxy.closeAllConnections();
+    proxy.close();
+    db.stop();
+  };
+  process.on("exit", stop); // A crash must not leave a database for the next run to find.
   const proxy = http.createServer((req, res) => {
     const up = http.request(
       { host: "127.0.0.1", port: PGRST_PORT, method: req.method, path: req.url.replace(/^\/rest\/v1/, "") || "/", headers: req.headers },
@@ -38,9 +48,10 @@ export async function startStack() {
     up.on("error", () => { res.writeHead(502); res.end(); });
     req.pipe(up);
   });
-  await new Promise((resolve) => proxy.listen(API_PORT, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => proxy.once("error", reject).listen(API_PORT, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${API_PORT}`;
   for (let i = 0; ; i++) {
+    if (rest.exitCode !== null) throw new Error(`PostgREST stopped. Is another run using port ${PGRST_PORT}?`);
     const ready = await fetch(`${url}/rest/v1/aragon_published_posts?limit=1`).then((r) => r.ok, () => false);
     if (ready) break;
     if (i > 100) throw new Error("PostgREST did not start");
@@ -52,6 +63,6 @@ export async function startStack() {
       SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key("service_role"),
       NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key("anon"),
     },
-    stop: () => { rest.kill(); proxy.closeAllConnections(); proxy.close(); db.stop(); },
+    stop,
   };
 }

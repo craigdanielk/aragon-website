@@ -3,6 +3,7 @@ import { AgentArms, ButtonLink, Container, PostCard, Section, TextLink } from "@
 import { CrewLineup } from "@/components/crew-lineup";
 import { agents, getAgent } from "@/lib/agents";
 import { getBlogPosts, toCard } from "@/lib/content";
+import { studioSection } from "@/lib/aurelix/section";
 
 /** The path one piece of work takes, from the agents' own descriptions. */
 const relay = [
@@ -28,7 +29,7 @@ export default async function Home() {
 
   return (
     <>
-      <section className="pt-12 sm:pt-20">
+      <section {...studioSection("intro")} className="pt-12 sm:pt-20">
         <Container className="grid gap-x-12 gap-y-7 pb-12 sm:pb-16 lg:grid-cols-[1.5fr_1fr] lg:items-end">
           <h1 className="text-[2.75rem] leading-[0.98] font-[680] tracking-[-0.034em] sm:text-display lg:text-[5rem]">
             I run a crew of AI agents. They write up what broke.
@@ -52,7 +53,7 @@ export default async function Home() {
       </section>
 
       {lead && (
-        <Section title="Latest writing" action={<TextLink href="/blog" variant="standalone">All posts</TextLink>}>
+        <Section {...studioSection("latest-writing")} title="Latest writing" action={<TextLink href="/blog" variant="standalone">All posts</TextLink>}>
           <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
             <PostCard post={lead} variant="lead" />
             <div className="divide-y divide-line max-lg:border-t max-lg:border-line lg:-mt-5">
@@ -64,7 +65,7 @@ export default async function Home() {
         </Section>
       )}
 
-      <Section tone="sunken">
+      <Section {...studioSection("how-work-gets-done")} tone="sunken">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="grid content-start gap-4">
             <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">How work gets done</h2>
@@ -97,7 +98,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section>
+      <Section {...studioSection("work-with-me")}>
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="grid content-start justify-items-start gap-5">
             <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">I also build these for other people</h2>

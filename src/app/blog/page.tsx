@@ -1,6 +1,7 @@
 import { getBlogPosts, toCard } from "@/lib/content";
 import { ButtonLink, Container, EmptyState, FilterLinks, PageHeader, PostCard } from "@/design/components";
 import { PILLARS } from "@/lib/types";
+import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
   searchParams: Promise<{ pillar?: string }>;
@@ -44,24 +45,26 @@ export default async function BlogPage({ searchParams }: Props) {
         ]}
       />
 
-      {filtered.length > 0 ? (
-        <div className="mt-10 grid gap-12">
-          {[...months].map(([month, group]) => (
-            <section key={month} className="grid gap-x-12 lg:grid-cols-[12rem_1fr]">
-              <h2 className="pt-5 text-title lg:sticky lg:top-16 lg:self-start">{month}</h2>
-              <div className="divide-y divide-line">
-                {group.map((post) => (
-                  <PostCard key={post.meta.slug} post={toCard(post.meta)} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>
-          Either it has not been written, or the link is wrong.
-        </EmptyState>
-      )}
+      <div {...studioSection("posts")}>
+        {filtered.length > 0 ? (
+          <div className="mt-10 grid gap-12">
+            {[...months].map(([month, group]) => (
+              <section key={month} className="grid gap-x-12 lg:grid-cols-[12rem_1fr]">
+                <h2 className="pt-5 text-title lg:sticky lg:top-16 lg:self-start">{month}</h2>
+                <div className="divide-y divide-line">
+                  {group.map((post) => (
+                    <PostCard key={post.meta.slug} post={toCard(post.meta)} />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>
+            Either it has not been written, or the link is wrong.
+          </EmptyState>
+        )}
+      </div>
     </Container>
   );
 }

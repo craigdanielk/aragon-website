@@ -39,6 +39,16 @@ npm run lint     # eslint
 - Tests: `npm test`, `npm run test:db` (needs local Postgres tools), `npm run test:e2e` (also PostgREST and Playwright)
 - Do not commit drafts to `content/blog`: this repository is public
 
+## Aurelix Studio
+The Studio (`https://aurelix-board.vercel.app`) shows every public page of this site on one canvas.
+- `src/lib/site-pages.ts` lists every public page once, with its sections. The sitemap and the Studio's page list (`/api/aurelix/contract`) both come from it
+- To add a page: add its entry there, and put `{...studioSection("key")}` on each section, in the same order. `Section` with an `id` and `PageHeader` (key `intro`) mark themselves. `npm test` fails if a page has no entry; `npm run test:e2e` compares the sections with the real page
+- `src/lib/aurelix/bridge.ts` reports size and sections to the Studio. It starts only when the page directly around this one is the Studio
+- `next.config.ts` lets only this site and the Studio frame public pages, and nobody frame `/admin`
+- `tools/source-tagger.cjs` marks elements with their source line under `next dev`, never in a build
+- To use a Studio on your own machine, set `AURELIX_LOCAL_STUDIO=http://localhost:<port>`; it is ignored on Vercel
+- Use `var(--screen-h)` instead of `100vh`: inside the Studio a frame is as tall as its page
+
 ## Known Gotchas
 - Uses Next.js 16 (bleeding edge) — check compatibility before adding packages
 - Content lives in `content/` at project root, not in `src/`

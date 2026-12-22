@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AgentArms, Container, PageHeader } from "@/design/components";
 import type { Workflow } from "@/lib/workflows";
+import { studioSection } from "@/lib/aurelix/section";
 
 export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
   return (
@@ -9,7 +10,7 @@ export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
         {workflows.length} routes that work takes through the crew. These describe how each one is designed to run. How
         it actually ran is what the blog is for.
       </PageHeader>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul {...studioSection("workflows")} className="divide-y divide-line border-y border-line">
         {workflows.map((w) => (
           <li key={w.slug} className="group relative grid gap-x-12 gap-y-4 py-8 lg:grid-cols-[1fr_1.5fr_auto] lg:items-start">
             <h2 className="text-title">

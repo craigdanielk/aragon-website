@@ -1,6 +1,7 @@
 import { AgentChip, Container, PageHeader, TextLink } from "@/design/components";
 import { WorkflowDiagram } from "../workflow-diagram";
 import type { Workflow } from "@/lib/workflows";
+import { studioSection } from "@/lib/aurelix/section";
 
 export function WorkflowDetail({ workflow }: { workflow: Workflow }) {
   return (
@@ -9,12 +10,12 @@ export function WorkflowDetail({ workflow }: { workflow: Workflow }) {
         {workflow.summary}
       </PageHeader>
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.1fr]">
-        <section>
+        <section {...studioSection("route")}>
           <h2 className="mb-5 text-title">The route</h2>
           <WorkflowDiagram nodes={workflow.diagramNodes} />
         </section>
         <div className="grid content-start gap-12">
-          <section>
+          <section {...studioSection("agents")}>
             <h2 className="mb-3 text-title">Who is involved</h2>
             <ul className="divide-y divide-line">
               {workflow.agents.map((a) => (
@@ -25,7 +26,7 @@ export function WorkflowDetail({ workflow }: { workflow: Workflow }) {
               ))}
             </ul>
           </section>
-          <section>
+          <section {...studioSection("skills")}>
             <h2 className="mb-3 text-title">Skills it uses</h2>
             <dl className="divide-y divide-line">
               {workflow.skills.map((s) => (

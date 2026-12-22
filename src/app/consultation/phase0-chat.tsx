@@ -346,7 +346,7 @@ export function Phase0Chat() {
   }
 
   return (
-    <Container size="text" className="flex min-h-[calc(100vh-4rem)] flex-col pb-10">
+    <Container size="text" className="flex min-h-[calc(var(--screen-h)-4rem)] flex-col pb-10">
       <header className="grid gap-5 pt-10 pb-8">
         <h1 className="text-heading">Tell me about your business</h1>
         <Progress phase={phase} />

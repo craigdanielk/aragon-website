@@ -1,6 +1,7 @@
 import { AgentCard, ButtonLink, Container, PageHeader, Prose, TextLink } from "@/design/components";
 import { agents, getAgent } from "@/lib/agents";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
+import { studioSection } from "@/lib/aurelix/section";
 
 const introduced = ["sovereign", "forge", "executor", "verify", "aragon", "sage"];
 
@@ -13,7 +14,7 @@ export function AboutContent() {
         </PageHeader>
       </Container>
 
-      <Container className="grid gap-x-16 gap-y-12 pb-16 sm:pb-24 lg:grid-cols-[1.7fr_1fr]">
+      <Container {...studioSection("story")} className="grid gap-x-16 gap-y-12 pb-16 sm:pb-24 lg:grid-cols-[1.7fr_1fr]">
         <Prose>
           <p>
             I am building North Star, a system of AI agents that plans its own sprints, writes most of its own content
@@ -61,7 +62,7 @@ export function AboutContent() {
         </aside>
       </Container>
 
-      <section className="bg-sunken py-14 sm:py-24">
+      <section {...studioSection("team")} className="bg-sunken py-14 sm:py-24">
         <Container>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">The rest of the team</h2>

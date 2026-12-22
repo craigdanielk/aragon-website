@@ -3,6 +3,7 @@ import { AgentArms, AgentChip, AgentPortrait, Badge, ButtonLink, Container, Empt
 import { agents, resolveAgents, type Agent } from "@/lib/agents";
 import { getPostsForAgent, toCard } from "@/lib/content";
 import { workflows } from "@/lib/workflows";
+import { studioSection } from "@/lib/aurelix/section";
 
 function Neighbours({ title, names, none }: { title: string; names: string[]; none: string }) {
   return (
@@ -33,7 +34,7 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
 
   return (
     <div data-agent={agent.slug}>
-      <header className="bg-agent-soft">
+      <header {...studioSection("intro")} className="bg-agent-soft">
         <Container className="grid gap-x-16 lg:grid-cols-[1.35fr_1fr]">
           <div className="grid content-center gap-6 pt-10 pb-8 lg:py-20">
             <TextLink href="/agents" variant="quiet" className="justify-self-start text-small">
@@ -58,16 +59,16 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
 
       <Container className="grid gap-x-16 gap-y-12 py-14 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
         <div className="grid content-start gap-12">
-          <section>
+          <section {...studioSection("own-words")}>
             <h2 className="mb-4 text-title">In its own words</h2>
             <p className="max-w-[60ch] font-serif text-[1.375rem] leading-[1.6]">{agent.soul}</p>
           </section>
-          <section>
+          <section {...studioSection("purpose")}>
             <h2 className="mb-4 text-title">What it is for</h2>
             <p className="max-w-[62ch] text-fg-muted">{agent.description}</p>
           </section>
         </div>
-        <div className="grid content-start gap-8">
+        <div {...studioSection("abilities")} className="grid content-start gap-8">
           <section>
             <h2 className="mb-3 text-title">Can do</h2>
             <ul className="divide-y divide-line">
@@ -100,7 +101,7 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
         </div>
       </Container>
 
-      <section className="bg-sunken py-14 sm:py-20">
+      <section {...studioSection("posts")} className="bg-sunken py-14 sm:py-20">
         <Container>
           <h2 className="mb-2 text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">Posts about {agent.name}</h2>
           {posts.length > 0 ? (
@@ -125,7 +126,7 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
         </Container>
       </section>
 
-      <nav aria-label="More agents">
+      <nav aria-label="More agents" {...studioSection("more-agents")}>
         <Container className="flex justify-between gap-4 py-8">
           {[previous, next].map((a, side) => (
             <Link

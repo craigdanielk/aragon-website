@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AgentChip, Container, PageHeader, PostCard, Prose, Table, TextLink } from "@/design/components";
 import { jsonLd } from "@/lib/json-ld";
 import { getBlogPosts, toCard } from "@/lib/content";
+import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata: Metadata = {
   title: "Agentic Workflow Architecture | A.R.A.G.O.N.",
@@ -179,7 +180,7 @@ export default async function ArchitecturePage() {
         </nav>
 
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-16">
-          <section id="templatised-routes" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="templatised-routes" {...studioSection("templatised-routes")} className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Templatised routes</h2>
               <p>
@@ -223,7 +224,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="magentic-mode" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="magentic-mode" {...studioSection("magentic-mode")} className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Magentic mode</h2>
               <p>
@@ -265,7 +266,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="why-both" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+          <section id="why-both" {...studioSection("why-both")} className="grid grid-cols-[minmax(0,1fr)] gap-6">
             <Prose>
               <h2>Why both</h2>
               <p>Because they fail in different ways.</p>
@@ -289,7 +290,7 @@ export default async function ArchitecturePage() {
             </Prose>
           </section>
 
-          <section id="battlefield">
+          <section id="battlefield" {...studioSection("battlefield")}>
             <Prose>
               <h2>The Battlefield</h2>
               <p>
@@ -311,7 +312,7 @@ export default async function ArchitecturePage() {
         </div>
       </Container>
 
-      <section className="bg-sunken py-14 sm:py-20">
+      <section {...studioSection("related-posts")} className="bg-sunken py-14 sm:py-20">
         <Container>
           <h2 className="text-title">Related posts</h2>
           <div className="max-w-[56rem] divide-y divide-line">
