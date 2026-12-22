@@ -1,0 +1,586 @@
+{
+  "name": "ARAGON design tokens",
+  "source": "https://github.com/craigdanielk/aragon-website/blob/main/src/design/tokens/index.ts",
+  "units": {
+    "type": "px",
+    "space": "px",
+    "radius": "px",
+    "motion": "ms"
+  },
+  "color": {
+    "light": {
+      "sunken": "#e7eee9",
+      "canvas": "#f5f9f6",
+      "raised": "#ffffff",
+      "overlay": "#ffffff",
+      "fg": "#0f1a13",
+      "fg-muted": "#404d44",
+      "fg-subtle": "#58645b",
+      "line": "#d7dfd9",
+      "line-strong": "#bac4bd",
+      "line-control": "#77847b",
+      "accent": "#006b2b",
+      "accent-fill": "#005c27",
+      "accent-fill-hover": "#00461e",
+      "on-accent": "#ffffff",
+      "accent-soft": "#d0f5d7",
+      "signal": "#00ff41",
+      "on-signal": "#0c130e",
+      "on-signal-muted": "#173523",
+      "success": "#006a3a",
+      "success-soft": "#d5f5de",
+      "warning": "#825100",
+      "warning-soft": "#ffedc7",
+      "danger": "#b01f1f",
+      "danger-soft": "#fee7e4",
+      "danger-fill": "#b01f1f",
+      "on-danger": "#ffffff",
+      "info": "#155aa7",
+      "info-soft": "#e0effe",
+      "arms-ink": "#101b14",
+      "arms-paper": "#f7fbf8",
+      "arms-steel": "#9ca8a0",
+      "arms-steel-dark": "#6c786f"
+    },
+    "dark": {
+      "sunken": "#060b07",
+      "canvas": "#0c130e",
+      "raised": "#151d18",
+      "overlay": "#1e2721",
+      "fg": "#ebf1ed",
+      "fg-muted": "#b4bdb7",
+      "fg-subtle": "#929d95",
+      "line": "#27312a",
+      "line-strong": "#424e46",
+      "line-control": "#6c786f",
+      "accent": "#47f767",
+      "accent-fill": "#00ff41",
+      "accent-fill-hover": "#afffb7",
+      "on-accent": "#0c130e",
+      "accent-soft": "#10341b",
+      "signal": "#00ff41",
+      "on-signal": "#0c130e",
+      "on-signal-muted": "#173523",
+      "success": "#52e492",
+      "success-soft": "#143320",
+      "warning": "#fbc044",
+      "warning-soft": "#3b2b0d",
+      "danger": "#fe908a",
+      "danger-soft": "#461d1a",
+      "danger-fill": "#fe908a",
+      "on-danger": "#0c130e",
+      "info": "#7cc2fd",
+      "info-soft": "#172d43",
+      "arms-ink": "#070d09",
+      "arms-paper": "#ebf2ed",
+      "arms-steel": "#95a299",
+      "arms-steel-dark": "#606d64"
+    }
+  },
+  "agent": {
+    "sovereign": {
+      "soft": {
+        "light": "#f7e5cf",
+        "dark": "#362309"
+      },
+      "text": {
+        "light": "#885703",
+        "dark": "#ce8708"
+      },
+      "solid": {
+        "light": "#c68206",
+        "dark": "#c68206"
+      }
+    },
+    "forge": {
+      "soft": {
+        "light": "#fee0dc",
+        "dark": "#401a17"
+      },
+      "text": {
+        "light": "#c0151b",
+        "dark": "#fe5d53"
+      },
+      "solid": {
+        "light": "#f45249",
+        "dark": "#f45249"
+      }
+    },
+    "prism": {
+      "soft": {
+        "light": "#efe1ff",
+        "dark": "#2f1f3f"
+      },
+      "text": {
+        "light": "#853ac0",
+        "dark": "#bc75fd"
+      },
+      "solid": {
+        "light": "#b16af1",
+        "dark": "#b16af1"
+      }
+    },
+    "scribe": {
+      "soft": {
+        "light": "#e2e6ff",
+        "dark": "#212540"
+      },
+      "text": {
+        "light": "#5054c3",
+        "dark": "#828cfe"
+      },
+      "solid": {
+        "light": "#7a84f8",
+        "dark": "#7a84f8"
+      }
+    },
+    "compass": {
+      "soft": {
+        "light": "#d6eee9",
+        "dark": "#102d29"
+      },
+      "text": {
+        "light": "#026e64",
+        "dark": "#09b09f"
+      },
+      "solid": {
+        "light": "#0ca999",
+        "dark": "#0ca999"
+      }
+    },
+    "aragon": {
+      "soft": {
+        "light": "#d6f0d7",
+        "dark": "#112f15"
+      },
+      "text": {
+        "light": "#027222",
+        "dark": "#1bb741"
+      },
+      "solid": {
+        "light": "#07b03a",
+        "dark": "#07b03a"
+      }
+    },
+    "deliver": {
+      "soft": {
+        "light": "#e1edd3",
+        "dark": "#202c0f"
+      },
+      "text": {
+        "light": "#4a6b02",
+        "dark": "#79ab1a"
+      },
+      "solid": {
+        "light": "#73a40a",
+        "dark": "#73a40a"
+      }
+    },
+    "recon": {
+      "soft": {
+        "light": "#fee1d3",
+        "dark": "#3d1e0f"
+      },
+      "text": {
+        "light": "#a34300",
+        "dark": "#f06e20"
+      },
+      "solid": {
+        "light": "#e76612",
+        "dark": "#e76612"
+      }
+    },
+    "lore": {
+      "soft": {
+        "light": "#e8e4fe",
+        "dark": "#28233d"
+      },
+      "text": {
+        "light": "#694db7",
+        "dark": "#9d84f3"
+      },
+      "solid": {
+        "light": "#967ceb",
+        "dark": "#967ceb"
+      }
+    },
+    "sage": {
+      "soft": {
+        "light": "#d5ecfa",
+        "dark": "#112b39"
+      },
+      "text": {
+        "light": "#056893",
+        "dark": "#1ca4e2"
+      },
+      "solid": {
+        "light": "#0c9edc",
+        "dark": "#0c9edc"
+      }
+    },
+    "kira": {
+      "soft": {
+        "light": "#ffdde9",
+        "dark": "#3d1b29"
+      },
+      "text": {
+        "light": "#b11e6b",
+        "dark": "#f361a3"
+      },
+      "solid": {
+        "light": "#e65598",
+        "dark": "#e65598"
+      }
+    },
+    "executor": {
+      "soft": {
+        "light": "#d6efe2",
+        "dark": "#122e22"
+      },
+      "text": {
+        "light": "#006f4c",
+        "dark": "#20b27f"
+      },
+      "solid": {
+        "light": "#10ac79",
+        "dark": "#10ac79"
+      }
+    },
+    "planner": {
+      "soft": {
+        "light": "#eee8d0",
+        "dark": "#2e280b"
+      },
+      "text": {
+        "light": "#716003",
+        "dark": "#b19701"
+      },
+      "solid": {
+        "light": "#aa9100",
+        "dark": "#aa9100"
+      }
+    },
+    "verify": {
+      "soft": {
+        "light": "#d5edf3",
+        "dark": "#102c32"
+      },
+      "text": {
+        "light": "#056b7c",
+        "dark": "#0caac4"
+      },
+      "solid": {
+        "light": "#00a4bd",
+        "dark": "#00a4bd"
+      }
+    },
+    "heartbeat": {
+      "soft": {
+        "light": "#ffdfe1",
+        "dark": "#3f1b1f"
+      },
+      "text": {
+        "light": "#bb1c45",
+        "dark": "#fb6078"
+      },
+      "solid": {
+        "light": "#ef546e",
+        "dark": "#ef546e"
+      }
+    },
+    "atlas": {
+      "soft": {
+        "light": "#dce9ff",
+        "dark": "#1a2741"
+      },
+      "text": {
+        "light": "#285cc2",
+        "dark": "#5d94ff"
+      },
+      "solid": {
+        "light": "#568ef9",
+        "dark": "#568ef9"
+      }
+    },
+    "meta-sovereign": {
+      "soft": {
+        "light": "#fae3d3",
+        "dark": "#382210"
+      },
+      "text": {
+        "light": "#944e00",
+        "dark": "#dd7f26"
+      },
+      "solid": {
+        "light": "#d4771a",
+        "dark": "#d4771a"
+      }
+    },
+    "sovereign-r17": {
+      "soft": {
+        "light": "#f9e2db",
+        "dark": "#37221a"
+      },
+      "text": {
+        "light": "#9a4729",
+        "dark": "#d87f5f"
+      },
+      "solid": {
+        "light": "#d07758",
+        "dark": "#d07758"
+      }
+    },
+    "pulse": {
+      "soft": {
+        "light": "#f9dff2",
+        "dark": "#371d32"
+      },
+      "text": {
+        "light": "#9d358c",
+        "dark": "#d96ec5"
+      },
+      "solid": {
+        "light": "#cf64bb",
+        "dark": "#cf64bb"
+      }
+    }
+  },
+  "contrastPairs": [
+    {
+      "fg": "fg",
+      "bg": "canvas",
+      "min": 7,
+      "use": "Headings and body text"
+    },
+    {
+      "fg": "fg",
+      "bg": "overlay",
+      "min": 7,
+      "use": "Menus and dialogs"
+    },
+    {
+      "fg": "fg-muted",
+      "bg": "canvas",
+      "min": 4.5,
+      "use": "Supporting text"
+    },
+    {
+      "fg": "fg-muted",
+      "bg": "overlay",
+      "min": 4.5,
+      "use": "Supporting text in menus"
+    },
+    {
+      "fg": "fg-subtle",
+      "bg": "sunken",
+      "min": 4.5,
+      "use": "Dates and captions"
+    },
+    {
+      "fg": "fg-subtle",
+      "bg": "raised",
+      "min": 4.5,
+      "use": "Captions on cards"
+    },
+    {
+      "fg": "accent",
+      "bg": "canvas",
+      "min": 4.5,
+      "use": "Links"
+    },
+    {
+      "fg": "accent",
+      "bg": "accent-soft",
+      "min": 4.5,
+      "use": "Selected tabs"
+    },
+    {
+      "fg": "on-accent",
+      "bg": "accent-fill",
+      "min": 4.5,
+      "use": "Main button"
+    },
+    {
+      "fg": "on-signal",
+      "bg": "signal",
+      "min": 7,
+      "use": "Signal slab"
+    },
+    {
+      "fg": "on-signal-muted",
+      "bg": "signal",
+      "min": 4.5,
+      "use": "Small text on the signal slab"
+    },
+    {
+      "fg": "success",
+      "bg": "success-soft",
+      "min": 4.5,
+      "use": "Success badge"
+    },
+    {
+      "fg": "warning",
+      "bg": "warning-soft",
+      "min": 4.5,
+      "use": "Warning badge"
+    },
+    {
+      "fg": "danger",
+      "bg": "danger-soft",
+      "min": 4.5,
+      "use": "Error message"
+    },
+    {
+      "fg": "on-danger",
+      "bg": "danger-fill",
+      "min": 4.5,
+      "use": "Destructive button"
+    },
+    {
+      "fg": "info",
+      "bg": "info-soft",
+      "min": 4.5,
+      "use": "Info badge"
+    },
+    {
+      "fg": "line-control",
+      "bg": "raised",
+      "min": 3,
+      "use": "Input borders"
+    }
+  ],
+  "font": {
+    "sans": "Archivo",
+    "serif": "Source Serif 4",
+    "mono": "Geist Mono"
+  },
+  "type": {
+    "meta": {
+      "size": 12,
+      "line": 1.5,
+      "tracking": 0,
+      "weight": 400,
+      "use": "Dates, captions"
+    },
+    "small": {
+      "size": 14,
+      "line": 1.5,
+      "tracking": 0,
+      "weight": 400,
+      "use": "Controls, table rows"
+    },
+    "body": {
+      "size": 16,
+      "line": 1.6,
+      "tracking": 0,
+      "weight": 400,
+      "use": "Default text"
+    },
+    "lead": {
+      "size": 20,
+      "line": 1.55,
+      "tracking": -0.003,
+      "weight": 400,
+      "use": "Introductions, article text"
+    },
+    "title": {
+      "size": 24,
+      "line": 1.25,
+      "tracking": -0.012,
+      "weight": 640,
+      "use": "Card and section titles"
+    },
+    "heading": {
+      "size": 36,
+      "line": 1.12,
+      "tracking": -0.022,
+      "weight": 660,
+      "use": "Page and section headings"
+    },
+    "display": {
+      "size": 64,
+      "line": 1,
+      "tracking": -0.034,
+      "weight": 680,
+      "use": "One per page, at most"
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "24": 96,
+    "32": 128
+  },
+  "radius": {
+    "control": {
+      "px": 4,
+      "use": "Buttons, inputs, badges"
+    },
+    "panel": {
+      "px": 8,
+      "use": "Cards, tables, code"
+    },
+    "frame": {
+      "px": 12,
+      "use": "Dialogs, portraits"
+    }
+  },
+  "elevation": {
+    "raised": {
+      "light": "0 1px 2px rgb(10 30 18 / 0.06), 0 1px 3px rgb(10 30 18 / 0.10)",
+      "dark": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.40)"
+    },
+    "hover": {
+      "light": "0 2px 4px -1px rgb(10 30 18 / 0.08), 0 8px 16px -4px rgb(10 30 18 / 0.14)",
+      "dark": "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px -4px rgb(0 0 0 / 0.55)"
+    },
+    "overlay": {
+      "light": "0 4px 6px -2px rgb(10 30 18 / 0.06), 0 16px 32px -6px rgb(10 30 18 / 0.20)",
+      "dark": "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 16px 36px -6px rgb(0 0 0 / 0.70)"
+    }
+  },
+  "motion": {
+    "duration": {
+      "quick": {
+        "ms": 120,
+        "use": "Hover, press"
+      },
+      "base": {
+        "ms": 200,
+        "use": "Menus, dialogs, toasts"
+      },
+      "slow": {
+        "ms": 480,
+        "use": "The one entrance on a page"
+      }
+    },
+    "easing": {
+      "out": {
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "use": "Things arriving"
+      },
+      "in": {
+        "value": "cubic-bezier(0.5, 0, 0.9, 0.4)",
+        "use": "Things leaving"
+      }
+    }
+  },
+  "layout": {
+    "page": {
+      "px": 1200,
+      "use": "Page width"
+    },
+    "text": {
+      "px": 680,
+      "use": "Longest comfortable line for articles"
+    }
+  }
+}

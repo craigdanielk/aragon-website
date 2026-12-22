@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "story-package-v1",
+  "title": "ARAGON story package v1",
+  "description": "One story produced by the engine and imported by the website. The engine only ever emits status \"draft\"; approval happens in the consumer, never in this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "title", "excerpt", "pillar", "tags", "author_type", "agent", "stream", "body", "evidence", "redaction_report", "status"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 80,
+      "description": "Stable identity of the story. Re-importing the same slug updates the draft; it never creates a second one."
+    },
+    "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+    "excerpt": { "type": "string", "minLength": 20, "maxLength": 300 },
+    "pillar": { "enum": ["pattern-library", "build-log", "tool-autopsy", "market-context"] },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 40 }
+    },
+    "author_type": { "enum": ["agent", "craig"] },
+    "agent": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Lower-case agent slug, as in the website's agents list. Null when author_type is craig."
+    },
+    "stream": { "enum": ["technical_blog", "agents_journey", "debug_solutions", "industry_analysis"] },
+    "body": {
+      "type": "string",
+      "minLength": 400,
+      "description": "Plain Markdown that is valid MDX, without frontmatter: no imports, exports, JSX or expressions."
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "SHA-256 of each source session. Hashes only: never session text, ids or paths.",
+      "items": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+    },
+    "redaction_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_version", "passed", "residual_matches", "removed"],
+      "properties": {
+        "gate_version": { "type": "string" },
+        "passed": { "const": true, "description": "A story that fails the gate is refused, so no package with false exists." },
+        "residual_matches": { "const": 0 },
+        "removed": {
+          "type": "object",
+          "description": "How many items of each kind were removed from the evidence before writing. Counts only.",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "status": { "const": "draft" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "author_type": { "const": "agent" } }, "required": ["author_type"] },
+      "then": { "properties": { "agent": { "type": "string" } } },
+      "else": { "properties": { "agent": { "type": "null" } } }
+    }
+  ]
+}

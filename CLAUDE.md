@@ -7,7 +7,6 @@ Personal/agency website for ARAGON — Craig's content pipeline and AI consultin
 - Next.js 16 (App Router) with TypeScript
 - React 19, Tailwind CSS 4
 - MDX for blog/content (gray-matter, remark-gfm, rehype-highlight)
-- Framer Motion for animations
 - Deployed on Vercel
 
 ## How to Run
@@ -20,13 +19,25 @@ npm run lint     # eslint
 
 ## Key Files
 - `src/app/` — App Router pages: about, blog, builds, consultation, architecture, conversations, api
-- `src/components/` — UI components (nav, footer, hero-background, motion, post-card, sections/)
+- `src/design/` — Design tokens and component library (see Design system below)
+- `src/components/` — Site-specific pieces built from the library (crew line-up, post article)
 - `src/lib/` — Shared utilities
 - `content/blog/` — Blog posts (MDX/markdown with frontmatter)
 - `content/conversations/` — Conversation content
 - `public/` — Static assets
 - `next.config.ts` — Next.js config
 - `globals.css` — Global styles (Tailwind)
+
+## Content store and review desk
+- `docs/content-backend-decision.md` — why it is built this way
+- `supabase/migrations/*_aragon_*.sql` — tables, rules and functions; rollbacks in `supabase/rollbacks/`. The database is shared, so run these files by hand; do not `supabase db push`
+- `src/lib/aragon/` — sessions, store access, import checks; `src/app/admin/` — the review desk
+- `src/lib/content.ts` — published database posts merged with the MDX files; MDX alone when the database is unavailable
+- `POST /api/import/stories` — story packages from the content engine, always saved as drafts
+- Settings: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ARAGON_IMPORT_SECRET` (32+ characters)
+- `node scripts/create-admin.mjs` prints the SQL for an account; `node scripts/import-mdx.mjs` moves the MDX posts (dry run by default)
+- Tests: `npm test`, `npm run test:db` (needs local Postgres tools), `npm run test:e2e` (also PostgREST and Playwright)
+- Do not commit drafts to `content/blog`: this repository is public
 
 ## Known Gotchas
 - Uses Next.js 16 (bleeding edge) — check compatibility before adding packages
@@ -147,3 +158,16 @@ To check whether embeddings exist, inspect `.gitnexus/meta.json` — the `stats.
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## Design system
+
+The site is the source of the ARAGON brand. See it at `/brand`.
+
+- **Tokens:** edit `src/design/tokens/index.ts`, then run `npm run design:build`. It writes `tokens.css` and
+  `public/brand/aragon-tokens.json`. Never edit those two by hand.
+- **Components:** import from `@/design/components`. Add new ones there and show them on `/brand`.
+- **Colour:** use token classes (`bg-raised`, `text-fg-muted`, `border-line`). `npm run check:design` runs with
+  `npm run lint` and fails on hardcoded colours, stale generated files, and contrast below AA.
+- **Agent colour:** put `data-agent="slug"` on a wrapper, then use `text-agent`, `bg-agent-soft`.
+- **Posts by agent:** set `agent: slug` in frontmatter. Without it, tags decide.
+- **Theme:** the `dark` class on `<html>` is the only switch. A saved choice wins, otherwise the system setting.

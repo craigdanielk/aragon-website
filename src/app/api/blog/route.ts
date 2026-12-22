@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const posts = getBlogPosts();
+    const posts = await getBlogPosts();
 
     // Return top 10, strip full content — only frontmatter fields
     const result = posts.slice(0, 10).map((post) => ({

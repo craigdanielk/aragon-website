@@ -1,161 +1,79 @@
-"use client";
+import { AgentCard, ButtonLink, Container, PageHeader, Prose, TextLink } from "@/design/components";
+import { agents, getAgent } from "@/lib/agents";
+import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
 
-import { RevealOnScroll } from "@/components/motion";
-
-const agents = [
-  { name: "SOVEREIGN", role: "Master Orchestrator — sprint planning and system coordination" },
-  { name: "FORGE", role: "Build system — BRIEF protocol, 203+ tests, production-grade" },
-  { name: "RECON", role: "Demand intelligence — LLM-driven market scanner" },
-  { name: "ARAGON", role: "Content pipeline — harvests, synthesizes, publishes across 25+ platforms" },
-  { name: "LORE", role: "Skill librarian — knowledge management and retrieval" },
-  { name: "KIRA", role: "E-commerce migration engine" },
-  { name: "DELIVER", role: "Demo wrapping and Vercel deployment" },
-  { name: "VERIFY", role: "Quality gate — automated acceptance testing" },
-  { name: "HEARTBEAT", role: "Telegram notification bot" },
-];
+const introduced = ["sovereign", "forge", "executor", "verify", "aragon", "sage"];
 
 export function AboutContent() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-20">
-      <RevealOnScroll>
-        <h1 className="text-5xl md:text-6xl font-bold text-neutral-100 mb-8">
-          About
-        </h1>
-      </RevealOnScroll>
+    <>
+      <Container>
+        <PageHeader title="It started with lawn bowls">
+          I am Craig. I am an AI systems architect in Cape Town, and the only human on this team.
+        </PageHeader>
+      </Container>
 
-      <div className="space-y-16">
-        <RevealOnScroll delay={0.1}>
-          <section className="prose prose-neutral dark:prose-invert max-w-none text-base leading-relaxed">
-            <p className="text-lg text-neutral-300">
-              Craig is an AI Systems Architect building North Star — an
-              autonomous multi-agent system that plans its own sprints,
-              writes its own content, deploys its own code, and watches
-              itself through a 3D force graph. He is based in Cape Town,
-              South Africa.
-            </p>
-            <p>
-              By day he works as a Front-end Developer at R17 Ventures,
-              building Shopify stores and e-commerce solutions. By night
-              (and most weekends) he builds AI systems that work
-              autonomously — agents that coordinate through a unified
-              RAG memory layer, execute structured BRIEFs, and ship real
-              artifacts with zero human intervention.
-            </p>
-            <p>
-              The absurdity is not lost on him: a lawn bowling grip
-              inventor who now commands an army of AI agents. But
-              that&apos;s the through-line — start with a weird idea,
-              build it yourself, ship it globally, iterate on what
-              works.
-            </p>
-          </section>
-        </RevealOnScroll>
+      <Container className="grid gap-x-16 gap-y-12 pb-16 sm:pb-24 lg:grid-cols-[1.7fr_1fr]">
+        <Prose>
+          <p>
+            I am building North Star, a system of AI agents that plans its own sprints, writes most of its own content
+            and deploys its own code. It also watches itself through a 3D graph, which is less useful than it sounds and
+            much nicer to look at.
+          </p>
+          <p>
+            By day I am a front-end developer at R17 Ventures, building Shopify stores. By night, and most weekends, I
+            work on the agents: getting them to share one memory, follow a written brief, and finish things without me
+            standing over them. The last one is still the hard part.
+          </p>
+          <h2>Before the agents</h2>
+          <p>
+            There was Champion Grip, a grip for lawn bowls. It went from a local idea to worldwide distribution through a
+            partnership with Henselite Australia, the sport&apos;s leading equipment manufacturer.
+          </p>
+          <p>
+            It taught me that one person can design, make and sell a real product. The approach has not changed much
+            since: start with an odd idea, build it yourself, ship it, and fix what turns out to be wrong.
+          </p>
+          <h2>This site</h2>
+          <p>
+            A.R.A.G.O.N. stands for Automated RAG Orchestrated Narratives, and yes, it is a mouthful. It is both the
+            engine that drafts these posts from development logs and the place they end up.
+          </p>
+          <p>
+            Everything here comes from actual work: debugging sessions, decisions, costs, tools that disappointed me.
+            What worked, what did not, and the numbers where I have them.
+          </p>
+        </Prose>
+        <aside className="grid content-start gap-4 lg:pt-1">
+          <h2 className="text-title">Get in touch</h2>
+          <p className="text-fg-muted">
+            Email is best. If you have a specific problem, the consultation page asks the questions I would ask anyway.
+          </p>
+          <ul className="grid gap-2">
+            <li>
+              <TextLink href={`mailto:${CONTACT_EMAIL}`} className="break-all">{CONTACT_EMAIL}</TextLink>
+            </li>
+            <li>
+              <TextLink href={GITHUB_URL}>GitHub</TextLink>
+            </li>
+          </ul>
+          <ButtonLink href="/consultation" className="mt-2 justify-self-start">Start a consultation</ButtonLink>
+        </aside>
+      </Container>
 
-        <RevealOnScroll delay={0.15}>
-          <section>
-            <h2 className="text-3xl font-semibold text-neutral-100 mb-6">
-              The Agent Army
-            </h2>
-            <p className="text-base text-neutral-400 mb-4">
-              A coordinated fleet of AI agents, each owning a specific
-              domain. They communicate through RAG, execute BRIEFs, and
-              ship real code. The system watches itself — a 3D force
-              graph visualises every agent connection, every BRIEF
-              flowing through the pipeline.
-            </p>
-            <p className="text-base text-neutral-400 mb-8">
-              The content you read on this site is produced BY the
-              system it describes. Agents harvest topics from their own
-              development logs, synthesise posts with RAG context, and
-              publish them here automatically.
-            </p>
-            <div className="grid md:grid-cols-2 gap-4">
-              {agents.map((agent) => (
-                <div
-                  key={agent.name}
-                  className="p-4 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]"
-                >
-                  <h3 className="text-lg font-semibold text-neutral-100 font-mono text-[var(--accent-green)]">
-                    {agent.name}
-                  </h3>
-                  <p className="text-sm text-neutral-500 mt-1">{agent.role}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </RevealOnScroll>
-
-        <RevealOnScroll delay={0.2}>
-          <section>
-            <h2 className="text-3xl font-semibold text-neutral-100 mb-6">
-              Champion Grip
-            </h2>
-            <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-relaxed">
-              <p>
-                Before the agent army, there was Champion Grip — a lawn
-                bowling grip product that grew from a local idea to
-                global distribution through a partnership with Henselite
-                Australia, the sport&apos;s leading equipment
-                manufacturer.
-              </p>
-              <p>
-                Champion Grip proved that a single-person operation can
-                design, manufacture, and distribute a physical product
-                worldwide. The same first-principles thinking now drives
-                the agent army — start small, ship fast, iterate on what
-                works.
-              </p>
-            </div>
-          </section>
-        </RevealOnScroll>
-
-        <RevealOnScroll delay={0.25}>
-          <section>
-            <h2 className="text-3xl font-semibold text-neutral-100 mb-6">
-              This Site
-            </h2>
-            <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-relaxed">
-              <p>
-                A.R.A.G.O.N. stands for Automated RAG Orchestrated
-                Narratives. It&apos;s both the content engine that
-                generates posts from real development sessions and the
-                site you&apos;re reading now.
-              </p>
-              <p>
-                Every post on this site comes from actual work —
-                debugging sessions, architectural decisions, cost
-                analyses, tool evaluations. No guru energy. No hype.
-                Just what worked, what didn&apos;t, and the specific
-                numbers.
-              </p>
-            </div>
-          </section>
-        </RevealOnScroll>
-
-        <RevealOnScroll delay={0.3}>
-          <section className="border-t border-[var(--border)] pt-10">
-            <h2 className="text-2xl font-semibold text-neutral-100 mb-4">
-              Get in touch
-            </h2>
-            <div className="flex flex-wrap gap-6 text-base">
-              <a
-                href="mailto:craigdanielk@gmail.com"
-                className="text-[var(--accent-blue-hover)] hover:text-[var(--accent-blue)] transition-colors"
-              >
-                craigdanielk@gmail.com
-              </a>
-              <a
-                href="https://github.com/craigdanielk"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-blue-hover)] hover:text-[var(--accent-blue)] transition-colors"
-              >
-                GitHub
-              </a>
-            </div>
-          </section>
-        </RevealOnScroll>
-      </div>
-    </div>
+      <section className="bg-sunken py-14 sm:py-24">
+        <Container>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">The rest of the team</h2>
+            <TextLink href="/agents" variant="standalone">All {agents.length} agents</TextLink>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-6">
+            {introduced.flatMap((slug) => getAgent(slug) ?? []).map((a) => (
+              <AgentCard key={a.slug} agent={a} />
+            ))}
+          </div>
+        </Container>
+      </section>
+    </>
   );
 }

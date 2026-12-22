@@ -12,15 +12,15 @@ const featured = [
 
 export function BuildsTeaser() {
   return (
-    <section className="border-t border-[var(--border)] bg-[var(--surface)]">
+    <section className="border-t border-line bg-sunken">
       <div className="max-w-5xl mx-auto px-6 py-20">
         <div className="flex items-end justify-between mb-10">
-          <h2 className="text-3xl font-semibold text-neutral-100">
+          <h2 className="text-3xl font-semibold text-fg">
             What I&apos;ve Built
           </h2>
           <Link
             href="/builds"
-            className="text-base text-[var(--accent-blue-hover)] hover:text-[var(--accent-blue)] transition-colors"
+            className="text-base text-accent hover:text-accent transition-colors"
           >
             View all &rarr;
           </Link>
@@ -29,16 +29,16 @@ export function BuildsTeaser() {
           {featured.map((item, i) => (
             <RevealOnScroll key={item.name} delay={i * 0.1}>
               <HoverLift>
-                <div className="p-6 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]">
+                <div className="p-6 rounded-lg bg-raised border border-line">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-xl font-semibold text-neutral-100 font-mono">
+                    <h3 className="text-xl font-semibold text-fg font-mono">
                       {item.name}
                     </h3>
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--accent-green-glow)] text-[var(--accent-green)] border border-[var(--accent-green)]/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20">
                       {item.status}
                     </span>
                   </div>
-                  <p className="text-sm text-neutral-500">{item.desc}</p>
+                  <p className="text-sm text-fg-muted">{item.desc}</p>
                 </div>
               </HoverLift>
             </RevealOnScroll>

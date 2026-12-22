@@ -2,6 +2,9 @@ import { agents, getAgent } from "@/lib/agents";
 import { AgentDetail } from "./agent-detail";
 import { notFound } from "next/navigation";
 
+// Shows published posts. Publishing refreshes it at once; this is the safety net.
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return agents.map((agent) => ({ slug: agent.slug }));
 }

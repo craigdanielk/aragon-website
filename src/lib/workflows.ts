@@ -15,8 +15,6 @@ export interface Workflow {
   summary: string;
   agents: WorkflowAgent[];
   skills: WorkflowSkill[];
-  /** Pattern used to match briefs in Supabase for stats */
-  briefPattern: string;
   /** Mermaid-style diagram rendered as inline SVG path data */
   diagramNodes: DiagramNode[];
   diagramEdges: DiagramEdge[];
@@ -40,11 +38,10 @@ export const workflows: Workflow[] = [
     name: "BRIEF Execution Pipeline",
     summary:
       "The canonical task protocol that powers all agent work. SOVEREIGN plans sprints, FORGE validates and assigns BRIEFs, executor agents claim and complete tasks, artifacts are logged to Supabase, and HEARTBEAT notifies on completion. Every unit of work flows through this pipeline.",
-    briefPattern: "BRIEF",
     agents: [
-      { name: "SOVEREIGN", role: "Sprint planner and orchestrator", href: "/builds" },
-      { name: "FORGE", role: "BRIEF validation and assignment", href: "/builds" },
-      { name: "HEARTBEAT", role: "Completion notifications", href: "/builds" },
+      { name: "SOVEREIGN", role: "Sprint planner and orchestrator", href: "/agents/sovereign" },
+      { name: "FORGE", role: "BRIEF validation and assignment", href: "/agents/forge" },
+      { name: "HEARTBEAT", role: "Completion notifications", href: "/agents/heartbeat" },
     ],
     skills: [
       { name: "brief-create", description: "Generate structured BRIEF from requirements" },
@@ -76,12 +73,11 @@ export const workflows: Workflow[] = [
     slug: "content-generation",
     name: "Content Generation",
     summary:
-      "End-to-end content pipeline from topic harvesting to multi-platform publishing. ARAGON mines development logs for topics, generates posts via LLM with RAG context, schedules publication across 25+ platforms, and tracks engagement metrics. Real development work becomes shareable content automatically.",
-    briefPattern: "content",
+      "End-to-end content pipeline from topic harvesting to multi-platform publishing. ARAGON mines development logs for topics, generates drafts via LLM with RAG context, and passes them through review before anything is published.",
     agents: [
-      { name: "ARAGON", role: "Content engine and publisher", href: "/builds" },
-      { name: "LORE", role: "RAG context retrieval", href: "/builds" },
-      { name: "SOVEREIGN", role: "Topic prioritization", href: "/builds" },
+      { name: "ARAGON", role: "Content engine and publisher", href: "/agents/aragon" },
+      { name: "LORE", role: "RAG context retrieval", href: "/agents/lore" },
+      { name: "SOVEREIGN", role: "Topic prioritization", href: "/agents/sovereign" },
     ],
     skills: [
       { name: "topic-harvest", description: "Extract publishable topics from dev logs" },
@@ -111,12 +107,11 @@ export const workflows: Workflow[] = [
     slug: "demand-intelligence",
     name: "Demand Intelligence",
     summary:
-      "Automated market scanning and lead qualification pipeline. RECON continuously monitors multiple data sources for demand signals, scores opportunities using LLM analysis, and routes qualified leads into the CRM pipeline. Every signal gets a confidence score and recommended action.",
-    briefPattern: "recon",
+      "Automated market scanning and lead qualification pipeline. RECON scans multiple data sources for demand signals, scores opportunities using LLM analysis, and routes qualified leads into the CRM pipeline. Each signal gets a confidence score and recommended action.",
     agents: [
-      { name: "RECON", role: "Signal scanning and scoring", href: "/builds" },
-      { name: "SOVEREIGN", role: "Priority routing", href: "/builds" },
-      { name: "HEARTBEAT", role: "Alert delivery", href: "/builds" },
+      { name: "RECON", role: "Signal scanning and scoring", href: "/agents/recon" },
+      { name: "SOVEREIGN", role: "Priority routing", href: "/agents/sovereign" },
+      { name: "HEARTBEAT", role: "Alert delivery", href: "/agents/heartbeat" },
     ],
     skills: [
       { name: "signal-scan", description: "Monitor sources for demand signals" },
@@ -147,11 +142,10 @@ export const workflows: Workflow[] = [
     name: "Skill Acquisition",
     summary:
       "How agents learn new capabilities. When FORGE encounters a task requiring unknown skills, LORE searches for existing patterns, composes new skill chains from primitives, tests them in sandbox, and registers proven skills in the shared registry. The skill library grows with every novel task.",
-    briefPattern: "skill",
     agents: [
-      { name: "LORE", role: "Skill librarian and composer", href: "/builds" },
-      { name: "FORGE", role: "Skill requirement detection", href: "/builds" },
-      { name: "SOVEREIGN", role: "Skill approval", href: "/builds" },
+      { name: "LORE", role: "Skill librarian and composer", href: "/agents/lore" },
+      { name: "FORGE", role: "Skill requirement detection", href: "/agents/forge" },
+      { name: "SOVEREIGN", role: "Skill approval", href: "/agents/sovereign" },
     ],
     skills: [
       { name: "skill-search", description: "Semantic search across skill registry" },
@@ -181,12 +175,11 @@ export const workflows: Workflow[] = [
     slug: "deploy-and-demo",
     name: "Deploy & Demo",
     summary:
-      "From built project to live demo in minutes. DELIVER takes completed builds, packages them as standalone demos, deploys to Vercel with preview URLs, and notifies stakeholders. Every build gets a shareable proof-of-work link automatically.",
-    briefPattern: "deploy",
+      "From built project to live demo. DELIVER takes completed builds, packages them as standalone demos, deploys to Vercel with preview URLs, and notifies stakeholders.",
     agents: [
-      { name: "DELIVER", role: "Demo packaging and deployment", href: "/builds" },
-      { name: "FORGE", role: "Build verification", href: "/builds" },
-      { name: "HEARTBEAT", role: "Deployment notifications", href: "/builds" },
+      { name: "DELIVER", role: "Demo packaging and deployment", href: "/agents/deliver" },
+      { name: "FORGE", role: "Build verification", href: "/agents/forge" },
+      { name: "HEARTBEAT", role: "Deployment notifications", href: "/agents/heartbeat" },
     ],
     skills: [
       { name: "build-verify", description: "Verify build passes all checks" },

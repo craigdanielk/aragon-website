@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "NODE_ENV=production next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint && npm run check:design",
+    "design:build": "node scripts/design/build-tokens.mjs",
+    "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/design/check-colors.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:db": "node --test tests/db/*.test.mjs",
+    "test:e2e": "node tests/e2e/journey.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

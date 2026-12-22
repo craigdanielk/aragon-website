@@ -1,82 +1,52 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
+import { clip, isEmail, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
 
+const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
+
+/**
+ * Records a build request for a person to look at. Nothing a visitor sends
+ * starts work by itself, and login details are never stored.
+ */
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
+  if (isForeignOrigin(request)) return refuse(403, "Not allowed");
+  if (isRateLimited(request, "aurelix-submit", 5)) return refuse(429, "Too many requests. Please try again later.");
+  const read = await readJson(request, 32 * 1024);
+  if (!read.ok) return refuse(read.status, read.error);
+  const body = (read.value ?? {}) as Record<string, unknown>;
 
-    // Validate required fields
-    if (!body.target_url) {
-      return NextResponse.json(
-        { error: "target_url is required" },
-        { status: 400 }
-      );
-    }
+  const targetUrl = clip(body.target_url, 500);
+  const clientName = clip(body.client_name, 200);
+  if (!targetUrl) return refuse(400, "target_url is required");
+  if (!clientName || !isEmail(body.client_email)) return refuse(400, "client_name and client_email are required");
+  const list = (value: unknown) =>
+    (Array.isArray(value) ? value : []).slice(0, 30).map((v) => clip(v, 300)).filter(Boolean);
 
-    if (!body.client_name || !body.client_email) {
-      return NextResponse.json(
-        { error: "client_name and client_email are required" },
-        { status: 400 }
-      );
-    }
+  const supabase = getSupabaseClient();
+  if (!supabase) return refuse(503, "Database unavailable");
 
-    const supabase = getSupabaseClient();
-    if (!supabase) {
-      return NextResponse.json(
-        { error: "Database unavailable" },
-        { status: 503 }
-      );
-    }
+  const { data, error } = await supabase
+    .from("phase0_intakes")
+    .insert({
+      business_name: clientName,
+      contact_email: body.client_email,
+      conversation_history: [],
+      proposal: {
+        source: "aurelix-intake",
+        target_url: targetUrl,
+        industry_preset: clip(body.industry_preset, 60) || "ecommerce",
+        design_references: list(body.design_references),
+        required_features: list(body.required_features),
+        nice_to_have: clip(body.nice_to_have, 4000),
+      },
+      status: "new",
+    })
+    .select("id")
+    .single();
 
-    const briefName = `BRIEF::aurelix-intake::${new Date().toISOString().slice(0, 10)}::${body.client_name.toLowerCase().replace(/\s+/g, "-")}`;
-
-    const payload = {
-      target_url: body.target_url,
-      api_key: body.api_key || null,
-      admin_login: body.admin_login || null,
-      industry_preset: body.industry_preset || "ecommerce",
-      design_references: body.design_references || [],
-      required_features: body.required_features || [],
-      nice_to_have: body.nice_to_have || "",
-      client_name: body.client_name,
-      client_email: body.client_email,
-    };
-
-    const briefData = {
-      name: briefName,
-      priority: "P1",
-      status: "QUEUED",
-      triggered_by: "aurelix-intake-ui",
-      blocked_by: [],
-      summary: `Aurelix web build for ${body.client_name} — ${body.industry_preset || "ecommerce"} preset, target: ${body.target_url}`,
-      payload,
-    };
-
-    const { data, error } = await supabase
-      .from("briefs")
-      .insert(briefData)
-      .select("id, name, status")
-      .single();
-
-    if (error) {
-      console.error("Supabase insert error:", error);
-      return NextResponse.json(
-        { error: "Failed to submit intake" },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      brief_id: data.id,
-      brief_name: data.name,
-      status: data.status,
-    });
-  } catch (error) {
-    console.error("Aurelix submit error:", error);
-    return NextResponse.json(
-      { error: "Failed to process submission" },
-      { status: 500 }
-    );
+  if (error) {
+    console.error("Aurelix intake was not saved:", error.code, error.message);
+    return refuse(500, "Failed to submit intake");
   }
+  return NextResponse.json({ success: true, brief_id: data.id, status: "QUEUED" });
 }
