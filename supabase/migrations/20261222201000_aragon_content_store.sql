@@ -1,5 +1,5 @@
 -- Aragon content store: tables, rules and access.
--- Rollback: supabase/rollbacks/20261222100000_aragon_content_store.down.sql
+-- Rollback: supabase/rollbacks/20261222201000_aragon_content_store.down.sql
 --
 -- This database is shared with other systems, so:
 --   * every object is prefixed aragon_ and references nothing outside the prefix;

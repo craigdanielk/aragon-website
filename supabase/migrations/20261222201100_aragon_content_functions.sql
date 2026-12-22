@@ -1,5 +1,5 @@
 -- Aragon content store: the only way to write.
--- Rollback: supabase/rollbacks/20261222100100_aragon_content_functions.down.sql
+-- Rollback: supabase/rollbacks/20261222201100_aragon_content_functions.down.sql
 --
 -- Human actions take the session token and the database resolves it to a person
 -- and role itself. Opening a session needs the person's password-derived key,

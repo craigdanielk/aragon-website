@@ -1,4 +1,4 @@
--- Undoes 20261222100000_aragon_content_store.sql. Run the functions rollback first.
+-- Undoes 20261222201000_aragon_content_store.sql. Run the functions rollback first.
 -- THIS DELETES every post, revision, approval and audit entry in the store.
 -- Export first: pg_dump --data-only --table='public.aragon_*'
 begin;

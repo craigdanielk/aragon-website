@@ -1,4 +1,4 @@
--- Undoes 20261222100100_aragon_content_functions.sql. Content is kept; with the
+-- Undoes 20261222201100_aragon_content_functions.sql. Content is kept; with the
 -- functions gone the review desk and imports stop, live posts stay readable.
 begin;
 drop function if exists
