@@ -3,6 +3,9 @@ import { getBlogPosts } from "@/lib/content";
 import { agents } from "@/lib/agents";
 import { SITE_URL as BASE_URL } from "@/lib/site";
 import { workflows } from "@/lib/workflows";
+import { collections } from "@/store/collections";
+import { projects } from "@/store/projects";
+import { toolIds } from "@/store/tools";
 
 export const revalidate = 300;
 
@@ -44,5 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...blogPages, ...agentPages, ...workflowPages];
+  const storePages: MetadataRoute.Sitemap = [
+    ...["/collections", "/collections/all", "/tools", ...collections.map((c) => c.href).filter((h) => h.startsWith("/collections/"))].map((p) => ({ url: `${BASE_URL}${p}`, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...projects.map((p) => ({ url: `${BASE_URL}/products/${p.id}`, changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...toolIds.map((id) => ({ url: `${BASE_URL}/tools/${id}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+  ];
+
+  return [...staticPages, ...storePages, ...blogPages, ...agentPages, ...workflowPages];
 }

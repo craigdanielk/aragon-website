@@ -1,31 +1,20 @@
+import { collections } from "@/store/collections";
 import { GITHUB_URL } from "./site";
 
-export const navItems = [
-  { href: "/blog", label: "Writing" },
-  { href: "/agents", label: "Agents" },
-  { href: "/workflows", label: "Workflows" },
-  { href: "/builds", label: "Builds" },
-  { href: "/about", label: "About" },
-];
+export const navItems = collections.map((c) => ({ href: c.href, label: c.short }));
 
 export const navAction = { href: "/consultation", label: "Work with me" };
 
 export const footerGroups = [
+  { title: "The store", links: [...collections.map((c) => ({ href: c.href, label: c.name })), { href: "/collections/all", label: "The whole wall" }] },
   {
-    title: "Read",
+    title: "How it works",
     links: [
-      { href: "/blog", label: "Blog" },
-      { href: "/conversations", label: "Conversations with Claude" },
-      { href: "/architecture", label: "Architecture" },
-    ],
-  },
-  {
-    title: "The system",
-    links: [
-      { href: "/agents", label: "Agents" },
       { href: "/workflows", label: "Workflows" },
-      { href: "/builds", label: "Builds" },
+      { href: "/architecture", label: "Architecture" },
+      { href: "/builds", label: "Repositories" },
       { href: "/open-source", label: "Open source" },
+      { href: "/conversations", label: "Conversations with Claude" },
     ],
   },
   {

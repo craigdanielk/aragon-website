@@ -30,7 +30,7 @@ export function Desk({ admin, title, aside, children }: { admin: Admin; title: s
         </form>
       </div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="min-w-0 max-w-[32ch] text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] break-words sm:text-heading">{title}</h1>
+        <h1 className="min-w-0 max-w-[32ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.022em] break-words sm:text-heading">{title}</h1>
         {aside}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">{children}</div>

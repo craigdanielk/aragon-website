@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AgentArms, Container, PageHeader } from "@/design/components";
+import { Container, Mon, PageHeader } from "@/design/components";
 import type { Workflow } from "@/lib/workflows";
 
 export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
@@ -9,13 +9,13 @@ export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
         {workflows.length} routes that work takes through the crew. These describe how each one is designed to run. How
         it actually ran is what the blog is for.
       </PageHeader>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="divide-y divide-line border-y border-contour">
         {workflows.map((w) => (
           <li key={w.slug} className="group relative grid gap-x-12 gap-y-4 py-8 lg:grid-cols-[1fr_1.5fr_auto] lg:items-start">
             <h2 className="text-title">
               <Link
                 href={`/workflows/${w.slug}`}
-                className="decoration-accent decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
+                className="underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
               >
                 {w.name}
               </Link>
@@ -24,7 +24,7 @@ export function WorkflowsContent({ workflows }: { workflows: Workflow[] }) {
             <ul className="flex gap-2" aria-label="Agents involved">
               {w.agents.map((a) => (
                 <li key={a.name}>
-                  <AgentArms slug={a.href.split("/").pop() ?? ""} label={a.name} className="h-12 w-auto" />
+                  <Mon id={a.href.split("/").pop() ?? ""} label={a.name} className="size-10" />
                 </li>
               ))}
             </ul>

@@ -1,6 +1,7 @@
-import { AgentCard, ButtonLink, Container, PageHeader, Prose, TextLink } from "@/design/components";
-import { agents, getAgent } from "@/lib/agents";
+import { ButtonLink, Container, PageHeader, Prose, TextLink } from "@/design/components";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
+import { agentItems } from "@/store/catalogue";
+import { ItemGrid } from "@/store/components/item-card";
 
 const introduced = ["sovereign", "forge", "executor", "verify", "aragon", "sage"];
 
@@ -21,8 +22,8 @@ export function AboutContent() {
             much nicer to look at.
           </p>
           <p>
-            By day I am a front-end developer at R17 Ventures, building Shopify stores. By night, and most weekends, I
-            work on the agents: getting them to share one memory, follow a written brief, and finish things without me
+            My trade is front-end development, and a good part of it has been Shopify stores, which is why this site is
+            laid out like one. Nights and most weekends go to the agents: getting them to share one memory, follow a written brief, and finish things without me
             standing over them. The last one is still the hard part.
           </p>
           <h2>Before the agents</h2>
@@ -57,21 +58,17 @@ export function AboutContent() {
               <TextLink href={GITHUB_URL}>GitHub</TextLink>
             </li>
           </ul>
-          <ButtonLink href="/consultation" className="mt-2 justify-self-start">Start a consultation</ButtonLink>
+          <ButtonLink href="/consultation" className="mt-2 justify-self-start">Work with me</ButtonLink>
         </aside>
       </Container>
 
-      <section className="bg-sunken py-14 sm:py-24">
+      <section className="border-t border-contour py-12 sm:py-20">
         <Container>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">The rest of the team</h2>
-            <TextLink href="/agents" variant="standalone">All {agents.length} agents</TextLink>
+            <h2 className="text-title sm:text-heading">The rest of the team</h2>
+            <TextLink href="/agents" variant="standalone">All {agentItems.length} agents</TextLink>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-6">
-            {introduced.flatMap((slug) => getAgent(slug) ?? []).map((a) => (
-              <AgentCard key={a.slug} agent={a} />
-            ))}
-          </div>
+          <ItemGrid items={introduced.flatMap((slug) => agentItems.find((a) => a.id === slug) ?? [])} columns="small" />
         </Container>
       </section>
     </>

@@ -6,7 +6,7 @@ import { cx } from "./cx";
 
 const item =
   "inline-flex h-9 shrink-0 items-center gap-2 rounded-control px-3 text-small transition-colors duration-quick";
-const on = "bg-accent-soft text-accent font-medium";
+const on = "bg-accent-fill text-on-accent font-medium";
 const off = "text-fg-muted hover:text-fg hover:bg-sunken";
 
 export interface TabItem {

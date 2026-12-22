@@ -2,20 +2,18 @@ import Link from "next/link";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "./cx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "ink";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap select-none " +
-  "transition-colors duration-quick disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:pointer-events-none";
+  "transition-[color,background-color,translate] duration-quick active:translate-y-px disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:pointer-events-none";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent-fill text-on-accent hover:bg-accent-fill-hover",
-  secondary: "border border-line-control text-fg hover:border-fg hover:bg-sunken",
+  secondary: "border border-line-control bg-raised text-fg hover:bg-sunken",
   quiet: "text-fg-muted hover:text-fg hover:bg-sunken",
   danger: "bg-danger-fill text-on-danger hover:opacity-90",
-  /** Only for use on the signal slab. */
-  ink: "bg-on-signal text-signal hover:opacity-90 focus-visible:outline-on-signal",
 };
 
 const sizes: Record<ButtonSize, string> = {

@@ -26,7 +26,7 @@
   }
 
   body {
-    background: var(--ar-canvas);
+    background: var(--ar-canvas) url("/textures/washi.webp") 0 0 / 384px;
     color: var(--ar-fg);
     font-family: var(--font-sans);
     line-height: 1.6;
@@ -51,8 +51,8 @@
   }
 
   ::selection {
-    background: var(--ar-signal);
-    color: var(--ar-on-signal);
+    background: var(--ar-fg);
+    color: var(--ar-canvas);
   }
 }
 
@@ -76,9 +76,9 @@
   --tw-prose-td-borders: var(--ar-line);
 }
 
-/* The one entrance on a page: the crew stands up. */
-@keyframes rise {
-  from { transform: translateY(18%); opacity: 0; }
+/* A tile opening to fill the screen. The panel sets its own origin. */
+@keyframes unfold {
+  from { transform: scale(0.94); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 
@@ -87,8 +87,8 @@
   to { transform: none; opacity: 1; }
 }
 
-@utility animate-rise {
-  animation: rise var(--transition-duration-slow, 480ms) var(--ease-out) backwards;
+@utility animate-unfold {
+  animation: unfold 280ms var(--ease-out) backwards;
 }
 
 @utility animate-toast {

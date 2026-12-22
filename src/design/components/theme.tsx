@@ -6,10 +6,10 @@ export type Theme = "light" | "dark";
 
 /**
  * Runs before first paint, so the page never flashes the wrong theme.
- * A saved choice wins; otherwise the visitor's system setting decides.
+ * Paper is the default. A visitor who picks dark keeps it.
  */
 export const themeScript =
-  "try{var t=localStorage.getItem('theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}";
+  "try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}";
 
 const read = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");
 
@@ -21,7 +21,7 @@ function subscribe(onChange: () => void) {
 
 /** The html element's class is the only copy of the theme, so nothing can get out of step with it. */
 export function useTheme() {
-  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "dark");
+  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "light");
   function toggle() {
     const next: Theme = read() === "dark" ? "light" : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
@@ -43,10 +43,9 @@ export function ThemeToggle() {
     try {
       saved = localStorage.getItem("theme");
     } catch {
-      // Private browsing: fall back to the system setting.
+      // Private browsing: stay on paper.
     }
-    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("dark", saved === "dark");
   }, []);
   return (
     <button

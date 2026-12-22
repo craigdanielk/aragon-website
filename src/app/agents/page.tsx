@@ -7,5 +7,5 @@ export const metadata = {
 };
 
 export default function AgentsPage() {
-  return <AgentsContent agents={agents} />;
+  return <AgentsContent />;
 }

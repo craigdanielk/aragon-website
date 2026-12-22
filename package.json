@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint && npm run check:design",
     "design:build": "node scripts/design/build-tokens.mjs",
-    "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/design/check-colors.mjs",
+    "logos:build": "node scripts/store/build-logos.mjs",
+    "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/store/build-logos.mjs --check && node scripts/design/check-colors.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:db": "node --test tests/db/*.test.mjs",
     "test:e2e": "node tests/e2e/journey.mjs"
@@ -27,6 +28,7 @@
     "reading-time": "^1.5.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
+    "simple-icons": "16.36.0",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {

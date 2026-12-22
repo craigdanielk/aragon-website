@@ -1,5 +1,8 @@
-import { getBlogPosts, toCard } from "@/lib/content";
-import { ButtonLink, Container, EmptyState, FilterLinks, PageHeader, PostCard } from "@/design/components";
+import { getBlogPosts } from "@/lib/content";
+import { ButtonLink, Container, EmptyState, FilterLinks } from "@/design/components";
+import { postItem } from "@/store/catalogue";
+import { CollectionHeader } from "@/store/components/collection-header";
+import { ItemGrid } from "@/store/components/item-card";
 import { PILLARS } from "@/lib/types";
 
 interface Props {
@@ -7,7 +10,7 @@ interface Props {
 }
 
 export const metadata = {
-  title: "Blog",
+  title: "Writing",
   description:
     "Technical deep dives, agent journey logs, and debug-solution guides. Content produced by the AI agent system it describes.",
 };
@@ -18,19 +21,15 @@ export default async function BlogPage({ searchParams }: Props) {
   const filtered = pillar ? posts.filter((p) => p.meta.pillar === pillar) : posts;
   const count = (id: string) => posts.filter((p) => p.meta.pillar === id).length;
 
-  const months = new Map<string, typeof posts>();
-  for (const post of filtered) {
-    const month = new Date(`${post.meta.date}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-    months.set(month, [...(months.get(month) ?? []), post]);
-  }
-
   return (
     <Container className="pb-24">
-      <PageHeader title="Writing">
-        What we built, what it cost, and what broke. Some posts are written by the agents about their own runs, which is
-        why a few of them read like a ship&apos;s log.
-      </PageHeader>
+      <CollectionHeader
+        crest="writing"
+        name="Writing"
+        line="What got built, what it cost, and what broke. Some posts are by the agents about their own runs, which is why a few read like a ship's log."
+      />
 
+      <div className="border-y border-contour py-3">
       <FilterLinks
         label="Filter posts by type"
         options={[
@@ -43,19 +42,11 @@ export default async function BlogPage({ searchParams }: Props) {
           })),
         ]}
       />
+      </div>
 
       {filtered.length > 0 ? (
-        <div className="mt-10 grid gap-12">
-          {[...months].map(([month, group]) => (
-            <section key={month} className="grid gap-x-12 lg:grid-cols-[12rem_1fr]">
-              <h2 className="pt-5 text-title lg:sticky lg:top-16 lg:self-start">{month}</h2>
-              <div className="divide-y divide-line">
-                {group.map((post) => (
-                  <PostCard key={post.meta.slug} post={toCard(post.meta)} />
-                ))}
-              </div>
-            </section>
-          ))}
+        <div className="mt-6 sm:mt-8">
+          <ItemGrid items={filtered.map((p) => postItem(p.meta))} level={2} />
         </div>
       ) : (
         <EmptyState className="mt-10" title="Nothing filed under that yet" action={<ButtonLink href="/blog" variant="secondary">Show everything</ButtonLink>}>

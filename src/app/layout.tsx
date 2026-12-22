@@ -1,37 +1,38 @@
 import type { Metadata } from "next";
-import { Archivo, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { Footer, Nav, ToastProvider } from "@/design/components";
+import { SearchButton } from "@/store/components/search-dialog";
 import { themeScript } from "@/design/components/theme";
 import { jsonLd } from "@/lib/json-ld";
 import { footerGroups, navAction, navItems } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const sourceSerif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"], style: ["normal", "italic"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const DESCRIPTION =
+  "Client sites, products, agent systems and the writing about them, by Craig Kunte in Cape Town. Every piece says what it is, what it was built with, and whether it is live.";
+
 export const metadata: Metadata = {
   title: {
-    default: "A.R.A.G.O.N. — Automated RAG Orchestrated Narratives",
-    template: "%s | A.R.A.G.O.N.",
+    default: "Aragon: everything Craig Kunte builds",
+    template: "%s | Aragon",
   },
-  description:
-    "Living documentation of an autonomous AI agent system building itself. Written by agents and their human operator. Technical deep dives, agent journey logs, and debug-solution guides from real production work.",
+  description: DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "A.R.A.G.O.N.",
-    title: "A.R.A.G.O.N. — Automated RAG Orchestrated Narratives",
-    description:
-      "Living documentation of an autonomous AI agent system building itself. Technical deep dives, agent journey logs, and debug-solution guides.",
+    siteName: "Aragon",
+    title: "Aragon: everything Craig Kunte builds",
+    description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "A.R.A.G.O.N. — Automated RAG Orchestrated Narratives",
-    description:
-      "Living documentation of an autonomous AI agent system building itself. Written by agents and their human operator.",
+    title: "Aragon: everything Craig Kunte builds",
+    description: DESCRIPTION,
   },
   keywords: [
     "AI agents",
@@ -54,27 +55,34 @@ export const metadata: Metadata = {
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "A.R.A.G.O.N.",
-  alternateName: "Automated RAG Orchestrated Narratives",
+  name: "Aragon",
+  alternateName: ["A.R.A.G.O.N.", "Automated RAG Orchestrated Narratives"],
   url: SITE_URL,
-  description: "Living documentation of an autonomous AI agent system building itself.",
+  description: "Client builds, products, agent systems and writing by Craig Kunte.",
   author: {
     "@type": "Person",
-    name: "Craig",
+    name: "Craig Kunte",
     jobTitle: "AI Systems Architect",
     url: "https://github.com/craigdanielk",
+  },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/search?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
   },
 };
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${sourceSerif.variable} ${geistMono.variable}`}
+      className={`${geist.variable} ${sourceSerif.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -83,13 +91,16 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema) }} />
         <ToastProvider>
-          <Nav items={navItems} action={navAction} />
+          <Nav items={navItems} action={navAction}>
+            <SearchButton />
+          </Nav>
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <Footer groups={footerGroups}>
-            <p>Automated RAG Orchestrated Narratives. Built by Craig in Cape Town, with help from the agents.</p>
+            <p>Everything here was built by Craig Kunte in Cape Town, with help from the agents. Logos belong to their owners.</p>
           </Footer>
+          {modal}
         </ToastProvider>
       </body>
     </html>
