@@ -118,7 +118,7 @@ export function getReadNext(meta: PostMeta, all: Post[]): Post[] {
     ...siblings.filter((p) => agent && getPostAgent(p.meta)?.slug === agent.slug),
     ...siblings.filter((p) => p.meta.pillar === meta.pillar),
   ];
-  return [...new Set(related)].slice(0, 3);
+  return [...new Set(related)].slice(0, 4);
 }
 
 /** The shape PostCard takes. */

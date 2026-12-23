@@ -32,7 +32,7 @@ export function Table<T>({ columns, rows, rowKey, caption, showCaption, empty, c
     cx("px-4", c.align === "right" ? "text-right tabular-nums" : "text-left", c.hideOnMobile && "max-sm:hidden", c.className);
 
   return (
-    <div className="overflow-x-auto rounded-panel bg-raised shadow-raised" tabIndex={0} role="region" aria-label={caption}>
+    <div className="overflow-x-auto rounded-panel border border-line-strong bg-raised" tabIndex={0} role="region" aria-label={caption}>
       <table className={cx("w-full border-collapse text-small", className)} {...rest}>
         <caption className={showCaption ? "px-4 pt-4 pb-2 text-left text-body font-semibold" : "sr-only"}>{caption}</caption>
         <thead>

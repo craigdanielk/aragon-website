@@ -40,7 +40,7 @@ export function Dialog({ open, onClose, title, description, children, actions, s
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
       }}
       className={cx(
-        "m-auto w-[calc(100%-2rem)] rounded-frame bg-overlay text-fg shadow-overlay backdrop:bg-arms-ink/60",
+        "m-auto w-[calc(100%-2rem)] rounded-frame bg-overlay text-fg shadow-overlay border border-contour backdrop:bg-scrim",
         "open:animate-toast",
         sizes[size],
       )}

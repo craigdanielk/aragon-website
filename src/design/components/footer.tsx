@@ -10,8 +10,8 @@ export interface FooterProps {
 
 export function Footer({ groups, children }: FooterProps) {
   return (
-    <footer {...studioSection("site-footer")} className="mt-auto bg-sunken">
-      <div className="mx-auto grid max-w-page grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.6fr_repeat(3,1fr)]">
+    <footer {...studioSection("site-footer")} className="mt-auto border-t border-contour bg-canvas">
+      <div className="mx-auto grid max-w-page grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.8fr_repeat(3,1fr)]">
         <div className="col-span-2 grid content-start gap-3 md:col-span-1">
           <Logo />
           <div className="max-w-[36ch] text-small text-fg-muted">{children}</div>

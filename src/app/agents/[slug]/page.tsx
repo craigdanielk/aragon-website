@@ -18,7 +18,7 @@ export async function generateMetadata({
   const agent = getAgent(slug);
   if (!agent) return { title: "Agent Not Found" };
   return {
-    title: `${agent.name} — ${agent.role}`,
+    title: `${agent.name}, ${agent.role}`,
     description: agent.description,
   };
 }

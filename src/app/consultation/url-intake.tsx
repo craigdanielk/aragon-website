@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { BusinessIntelligence } from "@/app/api/phase0/extract/route";
-import { AgentArms, Button, Container, ErrorState, Input, LoadingState } from "@/design/components";
+import { Button, Container, ErrorState, Input, LoadingState, Mon } from "@/design/components";
 import { studioSection } from "@/lib/aurelix/section";
 
 interface Props {
@@ -42,7 +42,7 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
   return (
     <Container className="grid gap-x-16 gap-y-10 pt-12 pb-24 sm:pt-20 lg:grid-cols-[1.25fr_1fr]">
       <div {...studioSection("intro")} className="grid content-start gap-6">
-        <h1 className="max-w-[14ch] text-[2.5rem] leading-none font-[680] tracking-[-0.034em] sm:text-display">Tell me what is slowing you down</h1>
+        <h1 className="max-w-[14ch] text-[2.5rem] leading-none font-semibold tracking-[-0.034em] sm:text-display">Tell me what is slowing you down</h1>
         <p className="max-w-[52ch] text-lead text-fg-muted">
           This is a conversation with an AI that asks the questions I would ask. It ends with a written assessment: what
           it heard, where the gaps are, and what it would do about them.
@@ -52,13 +52,13 @@ export function UrlIntake({ onComplete, onSkip }: Props) {
         </p>
       </div>
 
-      <div {...studioSection("website-form")} className="rounded-frame bg-raised p-6 shadow-raised sm:p-8 lg:mt-2">
+      <div {...studioSection("website-form")} className="rounded-panel border border-contour bg-raised p-6 sm:p-8 lg:mt-2">
         {status === "extracting" ? (
           <LoadingState label="Reading your website. This can take a little while." />
         ) : (
           <form onSubmit={handleSubmit} noValidate className="grid gap-5">
             <div className="flex items-center gap-4">
-              <AgentArms slug="sage" className="h-12 w-auto" />
+              <Mon id="sage" className="size-12" />
               <h2 className="text-title">Start with your website</h2>
             </div>
             <p className="text-fg-muted">SAGE reads it first, so the conversation can skip the part where you explain what you sell.</p>

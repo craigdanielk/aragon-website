@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ButtonLink } from "./button";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme";
@@ -18,10 +18,12 @@ export interface NavProps {
   items: NavItem[];
   action?: NavItem;
   homeLabel?: string;
+  /** Controls beside the theme switch, such as search. */
+  children?: ReactNode;
 }
 
 /** Sits back so the page leads. The current page is marked by weight and a bar, not by colour alone. */
-export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
+export function Nav({ items, action, homeLabel = "Aragon, home", children }: NavProps) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -31,7 +33,7 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
   return (
     <header
       {...studioSection("site-header")}
-      className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm"
+      className="sticky top-0 z-40 border-b border-contour bg-canvas"
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !open) return;
         setOpenOn(null);
@@ -46,17 +48,17 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7">
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-6 xl:gap-8">
             {items.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={current(item.href) ? "page" : undefined}
                   className={cx(
-                    "relative flex h-16 items-center text-small transition-colors duration-quick",
+                    "relative flex h-16 items-center text-small whitespace-nowrap transition-colors duration-quick",
                     current(item.href)
-                      ? "font-semibold text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
+                      ? "font-medium text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
                       : "text-fg-muted hover:text-fg",
                   )}
                 >
@@ -67,17 +69,18 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          {children}
           <ThemeToggle />
           {action && (
-            <ButtonLink href={action.href} variant="secondary" className="max-md:hidden">
+            <ButtonLink href={action.href} variant="secondary" className="ml-2 max-xl:hidden">
               {action.label}
             </ButtonLink>
           )}
           <button
             ref={menuButton}
             type="button"
-            className="grid size-10 place-items-center rounded-control text-fg hover:bg-sunken md:hidden"
+            className="grid size-10 place-items-center rounded-control text-fg hover:bg-sunken lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -93,7 +96,7 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="absolute inset-x-0 top-full bg-overlay p-5 shadow-overlay md:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-contour bg-overlay p-5 shadow-overlay lg:hidden"
       >
         <nav aria-label="Main">
           <ul>
@@ -103,7 +106,7 @@ export function Nav({ items, action, homeLabel = "ARAGON, home" }: NavProps) {
                   href={item.href}
                   aria-current={current(item.href) ? "page" : undefined}
                   onClick={() => setOpenOn(null)}
-                  className={cx("flex h-12 items-center text-lead", current(item.href) ? "font-semibold text-accent" : "text-fg")}
+                  className={cx("flex h-12 items-center border-b border-line text-lead", current(item.href) && "font-semibold")}
                 >
                   {item.label}
                 </Link>

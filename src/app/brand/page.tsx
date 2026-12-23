@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { AgentArms, AgentChip, ButtonLink, Container, Logo, LogoMark, PageHeader, PostCard, Section, Table, TextLink, agentArms } from "@/design/components";
-import { BARS, SHIELD } from "@/design/components/logo";
+import { AgentChip, ButtonLink, Container, Logo, LogoMark, Mon, PageHeader, PostCard, Section, Table, TextLink, crestAbout } from "@/design/components";
 import { color, contrast, contrastPairs, elevation, font, motion, radius, space, type, type ColorRole } from "@/design/tokens";
 import { agents } from "@/lib/agents";
 import { getBlogPosts, toCard } from "@/lib/content";
+import { Seal } from "@/store/components/seal";
 import { LiveExamples } from "./live-examples";
 import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata: Metadata = {
   title: "Brand kit",
-  description: "The ARAGON brand: logo, colours, type, voice, agent coats of arms, and the components everything is built from.",
+  description: "The Aragon brand: logo, colours, type, voice, crests, and the components everything is built from.",
 };
 
 const palette: { title: string; note: string; roles: ColorRole[] }[] = [
-  { title: "Surfaces", note: "Back to front. Depth comes from these four steps.", roles: ["sunken", "canvas", "raised", "overlay"] },
-  { title: "Text", note: "Three tiers. If a fourth seems necessary, cut something.", roles: ["fg", "fg-muted", "fg-subtle"] },
-  { title: "Green", note: "Signal is the brand. Accent is the same green, adjusted until it can be read.", roles: ["signal", "accent", "accent-fill", "accent-soft"] },
+  { title: "Paper", note: "Back to front. In the dark, the same four steps are ink.", roles: ["sunken", "canvas", "raised", "overlay"] },
+  { title: "Ink", note: "Three tiers. If a fourth seems necessary, cut something.", roles: ["fg", "fg-muted", "fg-subtle"] },
+  { title: "Seal red", note: "Rare on purpose. It stamps work I have opened and checked, and nothing else.", roles: ["seal", "on-seal", "seal-text"] },
   { title: "Status", note: "For things that need attention. Healthy is plain text.", roles: ["success", "warning", "danger", "info"] },
-  { title: "Lines", note: "Used sparingly. The last one is for form controls.", roles: ["line", "line-strong", "line-control"] },
+  { title: "Lines", note: "The contour goes around things you can open. The others divide and hold.", roles: ["contour", "line", "line-strong", "line-control"] },
 ];
 
 const voice = [
@@ -34,7 +34,7 @@ const jump = [
   { id: "space", label: "Space and depth" },
   { id: "motion", label: "Motion" },
   { id: "voice", label: "Voice" },
-  { id: "agents", label: "Agents" },
+  { id: "agents", label: "Crests" },
   { id: "components", label: "Components" },
 ];
 
@@ -50,7 +50,7 @@ export default async function BrandPage() {
     <>
       <Container>
         <PageHeader title="Brand kit">
-          Everything ARAGON looks and sounds like, in one place. This page is drawn from the same tokens and components as
+          Everything Aragon looks and sounds like, in one place. This page is drawn from the same tokens and components as
           the rest of the site, so it cannot fall out of date without the site going with it.
         </PageHeader>
         <div className="flex flex-wrap items-center gap-3 pb-10">
@@ -68,17 +68,14 @@ export default async function BrandPage() {
         </nav>
       </Container>
 
-      <div id="logo" {...studioSection("logo")} className="bg-signal text-on-signal">
+      <div id="logo" {...studioSection("logo")} className="border-y border-contour bg-raised">
         <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr]">
-          <svg viewBox="0 0 32 37" className="mx-auto w-44 sm:w-64" role="img" aria-label="The ARAGON mark: a shield with four upright bars">
-            <path d={SHIELD} className="fill-on-signal" />
-            <path d={BARS} className="fill-signal stroke-signal" strokeWidth="0.2" />
-          </svg>
+          <LogoMark className="mx-auto w-44 sm:w-64" />
           <div className="grid gap-4">
-            <h2 className="text-heading">Four bars on a shield</h2>
-            <p className="max-w-[48ch] text-lead">
-              The real Aragon has carried upright bars on its coat of arms since the twelfth century, in red and gold.
-              Ours are the green of an old terminal, because that is where this started.
+            <h2 className="text-heading">Four bars in a circle</h2>
+            <p className="max-w-[48ch] text-lead text-fg-muted">
+              The real Aragon has carried upright bars on its coat of arms since the twelfth century. Here they are cut out
+              of an ink disc, the way a Japanese family crest is, so the mark sits with the crests of the agents.
             </p>
           </div>
         </Container>
@@ -86,13 +83,13 @@ export default async function BrandPage() {
 
       <Section {...studioSection("logo-versions")}>
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="grid h-44 place-items-center rounded-panel bg-raised shadow-raised"><Logo className="text-title" /></div>
-          <div className="grid h-44 place-items-center rounded-panel bg-raised shadow-raised"><Logo mono className="text-title" /></div>
-          <div className="grid h-44 place-items-center rounded-panel bg-raised shadow-raised">
+          <div className="grid h-44 place-items-center rounded-panel border border-contour bg-raised"><Logo className="text-title" /></div>
+          <div className="grid h-44 place-items-center rounded-panel border border-contour bg-raised"><Logo mono className="text-title" /></div>
+          <div className="grid h-44 place-items-center rounded-panel border border-contour bg-raised">
             <div className="flex items-end gap-6">
-              <LogoMark className="h-20 w-auto" />
-              <LogoMark className="h-10 w-auto" />
-              <LogoMark className="h-5 w-auto" />
+              <LogoMark className="size-20" />
+              <LogoMark className="size-10" />
+              <LogoMark className="size-5" />
             </div>
           </div>
         </div>
@@ -100,7 +97,7 @@ export default async function BrandPage() {
           <div>
             <h3 className="mb-2 font-semibold">Do</h3>
             <ul className="list-disc space-y-1 pl-5 text-fg-muted">
-              <li>Leave a gap around the logo at least as wide as one shield.</li>
+              <li>Leave a gap around the logo at least as wide as half the disc.</li>
               <li>Use the outline version where only one colour is available.</li>
               <li>Use the mark alone when it is smaller than 20 pixels.</li>
             </ul>
@@ -108,15 +105,15 @@ export default async function BrandPage() {
           <div>
             <h3 className="mb-2 font-semibold">Do not</h3>
             <ul className="list-disc space-y-1 pl-5 text-fg-muted">
-              <li>Recolour the bars. Other colours belong to the agents.</li>
-              <li>Write the name with full stops in running text. A.R.A.G.O.N. is for page titles.</li>
+              <li>Recolour the mark. It is ink on paper, or paper on ink.</li>
+              <li>Write the name with full stops in running text. It is a name, not an acronym you have to spell.</li>
               <li>Add a glow. It has been tried.</li>
             </ul>
           </div>
         </div>
       </Section>
 
-      <Section id="colour" tone="sunken" title="Colour" intro="Each swatch shows light on the left and dark on the right. Neutrals lean slightly green, so there is no plain grey.">
+      <Section id="colour" tone="sunken" title="Colour" intro="Each swatch shows light on the left and dark on the right. Every neutral is warm, so there is no plain grey.">
         <div className="grid gap-10">
           {palette.map((group) => (
             <div key={group.title} className="grid gap-x-10 gap-y-4 lg:grid-cols-[14rem_1fr]">
@@ -159,7 +156,7 @@ export default async function BrandPage() {
         </div>
       </Section>
 
-      <Section id="type" title="Type" intro="Three voices. The site speaks in Archivo, people and agents speak in Source Serif, and machines speak in Geist Mono.">
+      <Section id="type" title="Type" intro="Three voices. The site speaks in Geist, people and agents speak in Source Serif, and machines speak in Geist Mono.">
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
           <p className="font-sans text-heading">Show me the plan.</p>
           <p className="font-serif text-heading font-normal italic">No, the whole plan.</p>
@@ -182,7 +179,7 @@ export default async function BrandPage() {
         </ul>
       </Section>
 
-      <Section id="space" tone="sunken" title="Space and depth" intro="Space groups things. Surfaces and shadows separate them. Borders are for form controls and lists.">
+      <Section id="space" tone="sunken" title="Space and depth" intro="Space groups things. A dark contour marks what you can open. Shadows only appear when something lifts.">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
             <h3 className="mb-4 font-semibold">Spacing</h3>
@@ -201,7 +198,7 @@ export default async function BrandPage() {
               <ul className="flex flex-wrap gap-6">
                 {Object.entries(radius).map(([name, r]) => (
                   <li key={name} className="w-36">
-                    <span className="block h-20 bg-raised shadow-raised" style={{ borderRadius: r.px }} />
+                    <span className="block h-20 border border-contour bg-raised" style={{ borderRadius: r.px }} />
                     <span className="mt-3 block text-small font-medium">{name}, {r.px}px</span>
                     <span className="block text-small text-fg-muted">{r.use}</span>
                   </li>
@@ -223,10 +220,10 @@ export default async function BrandPage() {
         </div>
       </Section>
 
-      <Section id="motion" title="Motion" intro="One entrance per page, and it belongs to the agents. Everything else only moves when you touch it. All of it stops if your system asks for less motion.">
+      <Section id="motion" title="Motion" intro="Things move when you touch them: a card lifts, a crest turns, a tile opens. Nothing moves on its own. All of it stops if your system asks for less motion.">
         <ul className="grid gap-4 sm:grid-cols-3">
           {Object.entries(motion.duration).map(([name, d]) => (
-            <li key={name} className="group rounded-panel bg-raised p-6 shadow-raised">
+            <li key={name} className="group rounded-panel border border-contour bg-raised p-6">
               <span className="mb-6 block h-10 rounded-control bg-sunken">
                 <span
                   className="block h-10 w-10 rounded-control bg-accent transition-[margin] group-hover:ml-[calc(100%-2.5rem)]"
@@ -256,18 +253,22 @@ export default async function BrandPage() {
         </p>
       </Section>
 
-      <Section id="agents" title="Agents" intro="Each agent has a cloth colour, a pattern and an emblem that says what its job is. Text in an agent's colour is lightened or darkened per theme until it passes AA. Use the shield up to about 64 pixels and the portrait above that.">
+      <Section id="agents" title="Crests" intro="One per agent and one per collection, drawn in a circle with plain geometry, after the Japanese mon. Each says what its owner does. They come in one colour, so they work at 20 pixels and at 300.">
         <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {agents.map((a) => (
-            <li key={a.slug} data-agent={a.slug} className="flex gap-4">
-              <AgentArms slug={a.slug} className="h-16 w-auto" />
+            <li key={a.slug} className="flex items-center gap-4">
+              <Mon id={a.slug} className="size-16" />
               <div>
-                <p className="font-semibold text-agent">{a.name}</p>
-                <p className="text-small text-fg-muted first-letter:uppercase">{agentArms[a.slug]?.blazon}</p>
+                <p className="font-semibold">{a.name}</p>
+                <p className="text-small text-fg-muted first-letter:uppercase">{crestAbout(a.slug)}</p>
               </div>
             </li>
           ))}
         </ul>
+        <div className="mt-12 flex items-center gap-6 border-t border-contour pt-8">
+          <Seal className="size-20" />
+          <p className="max-w-[52ch] text-fg-muted">The seal goes on work that is live, and only after I have opened the address and seen it answer. It is never decoration.</p>
+        </div>
       </Section>
 
       <Section id="components" title="Components" intro="Working examples, imported from the same library the site uses. The data in them is made up.">

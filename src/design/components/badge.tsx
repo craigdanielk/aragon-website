@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
-export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info" | "agent";
+export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info";
 
 const tones: Record<BadgeTone, string> = {
-  neutral: "bg-sunken text-fg-muted",
+  neutral: "border border-line-strong text-fg-muted",
   accent: "bg-accent-soft text-accent",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
   info: "bg-info-soft text-info",
-  agent: "bg-agent-soft text-agent",
 };
 
 /** A short label on a thing: a category, or a state somebody has to act on. */

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AgentChip, Container, PageHeader, PostCard, Prose, Table, TextLink } from "@/design/components";
+import { AgentChip, Container, PageHeader, Prose, Table, TextLink } from "@/design/components";
 import { jsonLd } from "@/lib/json-ld";
-import { getBlogPosts, toCard } from "@/lib/content";
+import { getBlogPosts } from "@/lib/content";
+import { postItem } from "@/store/catalogue";
+import { ItemGrid } from "@/store/components/item-card";
 import { studioSection } from "@/lib/aurelix/section";
 
 export const metadata: Metadata = {
@@ -233,7 +235,7 @@ export default async function ArchitecturePage() {
               </p>
               <h3>Three agents confer</h3>
             </Prose>
-            <ol className="divide-y divide-line rounded-panel bg-raised px-5 shadow-raised">
+            <ol className="divide-y divide-line rounded-panel border border-line-strong bg-raised px-5">
               {chain.map((c) => (
                 <li key={c.slug} className="grid gap-x-4 py-3 sm:grid-cols-[9rem_1fr] sm:items-center">
                   <AgentChip slug={c.slug} name={c.name} />
@@ -312,14 +314,10 @@ export default async function ArchitecturePage() {
         </div>
       </Container>
 
-      <section {...studioSection("related-posts")} className="bg-sunken py-14 sm:py-20">
+      <section {...studioSection("related-posts")} className="border-t border-contour py-12 sm:py-16">
         <Container>
-          <h2 className="text-title">Related posts</h2>
-          <div className="max-w-[56rem] divide-y divide-line">
-            {posts.map((p) => (
-              <PostCard key={p.meta.slug} post={toCard(p.meta)} />
-            ))}
-          </div>
+          <h2 className="mb-6 text-title">Related posts</h2>
+          <ItemGrid items={posts.map((p) => postItem(p))} />
         </Container>
       </section>
     </>

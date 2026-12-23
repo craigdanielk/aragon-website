@@ -40,14 +40,16 @@ test("every message leaves with the Studio's exact origin as its target", () => 
 });
 
 const post = { slug: "a-post", title: "A post", date: "2026-01-01", hasReadNext: false };
-const none = { posts: [], conversations: [], agents: [], workflows: [] };
-const some = { posts: [post], conversations: [{ ...post, hasReadNext: true }], agents: [{ slug: "sage", name: "SAGE" }], workflows: [{ slug: "w", name: "W" }] };
+const none = { posts: [], conversations: [], agents: [], workflows: [], collections: [], projects: [], tools: [] };
+const some = { posts: [post], conversations: [{ ...post, hasReadNext: true }], agents: [{ slug: "sage", name: "SAGE" }], workflows: [{ slug: "w", name: "W" }],
+  collections: [{ slug: "clients", name: "Client builds" }], projects: [{ slug: "p", name: "P" }], tools: [{ slug: "t", name: "T", hasNeighbours: true }] };
 
 test("every page file is in the page list, or named as unlisted", () => {
   const listed = sitePages(some).map((p) => p.route);
   const files = globSync("**/page.tsx", { cwd: new URL("../../src/app/", import.meta.url).pathname });
   assert.ok(files.length > 15);
   for (const file of files) {
+    if (file.startsWith("@")) continue; // A panel over another page, with no address of its own.
     const route = `/${file.replace(/(^|\/)page\.tsx$/, "")}`.replace(/\/\([^)]+\)/g, "") || "/";
     if (/^\/admin(\/|$)/.test(route)) continue;
     const pattern = new RegExp(`^${route.replace(/\[[^\]]+\]/g, "[^/]+")}$`);

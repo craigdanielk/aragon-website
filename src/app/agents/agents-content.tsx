@@ -1,5 +1,7 @@
-import { AgentCard, Container, PageHeader } from "@/design/components";
-import type { Agent } from "@/lib/agents";
+import { Container } from "@/design/components";
+import { agentItems } from "@/store/catalogue";
+import { CollectionHeader } from "@/store/components/collection-header";
+import { ItemGrid } from "@/store/components/item-card";
 import { studioSection } from "@/lib/aurelix/section";
 
 /** Grouped by job. Anything not listed lands in the last group, so a new agent never goes missing. */
@@ -8,40 +10,34 @@ const GROUPS = [
   { title: "Doing", intro: "The part you can point at afterwards.", slugs: ["executor", "aragon", "kira", "deliver", "scribe"] },
   { title: "Knowing", intro: "Finding things out, and not forgetting them.", slugs: ["lore", "atlas", "sage", "recon"] },
   { title: "Checking", intro: "Saying no, or at least saying something.", slugs: ["verify", "heartbeat", "pulse"] },
-  { title: "Special duties", intro: "Only when asked.", slugs: ["meta-sovereign", "sovereign-r17"] },
+  { title: "Special duties", intro: "Only when asked.", slugs: ["meta-sovereign"] },
 ];
 
-/** Small groups share a row of five. */
-const SPAN: Record<number, string> = { 2: "lg:col-span-2", 3: "lg:col-span-3" };
-
-export function AgentsContent({ agents }: { agents: Agent[] }) {
+export function AgentsContent() {
   const listed = new Set(GROUPS.flatMap((g) => g.slugs));
   const groups = GROUPS.map((g, i) => ({
     ...g,
-    agents: [
-      ...g.slugs.flatMap((slug) => agents.find((a) => a.slug === slug) ?? []),
-      ...(i === GROUPS.length - 1 ? agents.filter((a) => !listed.has(a.slug)) : []),
+    items: [
+      ...g.slugs.flatMap((slug) => agentItems.find((a) => a.id === slug) ?? []),
+      ...(i === GROUPS.length - 1 ? agentItems.filter((a) => !listed.has(a.id)) : []),
     ],
   }));
 
   return (
-    <Container className="pb-24">
-      <PageHeader title="The crew">
-        {agents.length} agents, each with one job and its own coat of arms. Heraldry was invented so you could tell who
-        was who inside identical armour, which turns out to be the same problem.
-      </PageHeader>
-      <div className="grid gap-x-6 gap-y-16 sm:gap-y-20 lg:grid-cols-5">
+    <Container className="pb-20 sm:pb-28">
+      <CollectionHeader
+        crest="agents"
+        name="Agents"
+        line={`${agentItems.length} of them, each with one job and its own crest. A crest has to work at any size and still say who it is, which is most of what I ask of an agent.`}
+      />
+      <div className="grid gap-12 sm:gap-16">
         {groups.map((g) => (
-          <section key={g.title} {...studioSection(g.title.toLowerCase().replace(" ", "-"))} className={SPAN[g.agents.length] ?? "lg:col-span-5"}>
-            <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h2 className="text-title">{g.title}</h2>
-              <p className="text-fg-muted">{g.intro}</p>
+          <section key={g.title} {...studioSection(g.title.toLowerCase().replace(" ", "-"))} className="border-t border-contour pt-4">
+            <div className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 className="text-lead font-semibold tracking-[-0.02em]">{g.title}</h2>
+              <p className="text-small text-fg-muted">{g.intro}</p>
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
-              {g.agents.map((agent) => (
-                <AgentCard key={agent.slug} agent={agent} note={agent.status === "beta" ? "Beta" : undefined} />
-              ))}
-            </div>
+            <ItemGrid items={g.items} columns="small" />
           </section>
         ))}
       </div>

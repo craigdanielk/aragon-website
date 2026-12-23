@@ -40,10 +40,14 @@ export interface SiteContent {
   conversations: ListedPost[];
   agents: Named[];
   workflows: Named[];
+  /** The collections with a page of their own under /collections. */
+  collections: Named[];
+  projects: Named[];
+  tools: (Named & { hasNeighbours: boolean })[];
 }
 
 /** Reachable, but in no list: not for search engines or the Studio. The desk (/admin) is never listed either. */
-export const UNLISTED_ROUTES = ["/ip-portfolio"];
+export const UNLISTED_ROUTES = ["/ip-portfolio", "/search"];
 
 const search = (changeFrequency: "daily" | "weekly" | "monthly", priority: number, updated?: string) => ({ changeFrequency, priority, updated });
 const text = (key: string, label?: string): PageSection => ({ key, label, type: "TEXT_BLOCK" });
@@ -51,19 +55,24 @@ const cta = (key: string, label?: string): PageSection => ({ key, label, type: "
 const media = (key: string, label?: string): PageSection => ({ key, label, type: "MEDIA" });
 const postSections = (post: ListedPost) => [{ ...text("post"), written: true }, ...(post.hasReadNext ? ["read-next"] : [])];
 
-export function sitePages({ posts, conversations, agents, workflows }: SiteContent): SitePage[] {
+export function sitePages({ posts, conversations, agents, workflows, collections, projects, tools }: SiteContent): SitePage[] {
   return [
     {
       route: "/", label: "Home", type: "HOME", search: search("weekly", 1),
-      sections: ["intro", ...(posts.length ? ["latest-writing"] : []), "how-work-gets-done", cta("work-with-me")],
+      sections: ["intro", "built-with", "collections", { key: "out-in-the-world", type: "PRODUCT_SHOWCASE" }, { key: "the-wall", type: "PRODUCT_SHOWCASE" }, ...(posts.length ? [{ key: "latest-writing", label: "New writing" }] : []), cta("work-with-me")],
     },
+    { route: "/collections", label: "Collections", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "collections"] },
+    ...[...collections, { slug: "all", name: "The whole wall" }].map((c): SitePage => ({
+      route: `/collections/${c.slug}`, label: c.name, type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", { key: "pieces", type: "PRODUCT_SHOWCASE" }],
+    })),
+    { route: "/tools", label: "Tools", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "tools"] },
     { route: "/about", label: "About", type: "ABOUT", search: search("monthly", 0.6), sections: ["intro", text("story"), { key: "team", label: "The rest of the team" }] },
     { route: "/consultation", label: "Consultation", type: "CONTACT", search: search("monthly", 0.9), sections: ["intro", cta("website-form")] },
     { route: "/blog", label: "Writing", type: "COLLECTION", search: search("daily", 0.9), sections: ["intro", "posts"] },
     { route: "/conversations", label: "Conversations", type: "COLLECTION", search: search("weekly", 0.7), sections: ["intro", "posts"] },
-    { route: "/agents", label: "The crew", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "deciding", "doing", "knowing", "checking", "special-duties"] },
+    { route: "/agents", label: "Agents", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "deciding", "doing", "knowing", "checking", "special-duties"] },
     { route: "/workflows", label: "Workflows", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "workflows"] },
-    { route: "/builds", label: "Builds", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "builds"] },
+    { route: "/builds", label: "Repositories", type: "COLLECTION", search: search("weekly", 0.8), sections: ["intro", "builds"] },
     { route: "/open-source", label: "Open source", type: "COLLECTION", search: search("weekly", 0.7), sections: ["intro", "repositories"] },
     {
       route: "/architecture", label: "Architecture", type: "EDITORIAL", search: search("monthly", 0.5),
@@ -75,6 +84,12 @@ export function sitePages({ posts, conversations, agents, workflows }: SiteConte
     },
     { route: "/aurelix", label: "Aurelix web builder", type: "CONTACT", sections: ["intro", cta("request-form")] },
     { route: "/aurelix/status", label: "Aurelix build status", type: "CUSTOM", sections: ["intro"] },
+    ...projects.map((project): SitePage => ({
+      route: `/products/${project.slug}`, label: project.name, type: "PRODUCT_DETAIL", search: search("monthly", 0.8), sections: ["intro", { key: "related", label: "Related work" }],
+    })),
+    ...tools.map((tool): SitePage => ({
+      route: `/tools/${tool.slug}`, label: tool.name, type: "CUSTOM", search: search("monthly", 0.4), sections: ["intro", "projects", ...(tool.hasNeighbours ? ["more-tools"] : [])],
+    })),
     ...agents.map((agent): SitePage => ({
       route: `/agents/${agent.slug}`, label: agent.name, type: "CUSTOM", search: search("monthly", 0.6),
       sections: ["intro", text("own-words", "In its own words"), text("purpose", "What it is for"), { key: "abilities", label: "Can do, and who it works with" }, "posts", "more-agents"],

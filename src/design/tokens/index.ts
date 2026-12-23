@@ -64,55 +64,55 @@ export function contrast(a: string, b: string): number {
 
 /* ---------- colour roles ---------- */
 
-/** Every neutral leans slightly towards the brand green, so nothing is plain grey. */
-const INK = 155;
+/** Paper and ink share one warm hue, so every neutral belongs to the same sheet. */
+const PAPER = 88;
+/** Cinnabar, the red of a seal. */
+const SEAL = 30;
 
 export const color = {
-  /** Surfaces, back to front. Depth comes from these steps, not from borders. */
-  sunken: { light: oklch(0.942, 0.009, INK), dark: oklch(0.142, 0.012, INK) },
-  canvas: { light: oklch(0.978, 0.005, INK), dark: oklch(0.178, 0.014, INK) },
-  raised: { light: "#ffffff", dark: oklch(0.222, 0.016, INK) },
-  overlay: { light: "#ffffff", dark: oklch(0.262, 0.018, INK) },
+  /** Surfaces, back to front. `canvas` is the paper, `raised` a whiter sheet laid on it. */
+  sunken: { light: oklch(0.944, 0.011, PAPER), dark: oklch(0.152, 0.004, PAPER) },
+  canvas: { light: oklch(0.973, 0.0075, PAPER), dark: oklch(0.182, 0.005, PAPER) },
+  raised: { light: oklch(0.996, 0.002, PAPER), dark: oklch(0.216, 0.006, PAPER) },
+  overlay: { light: oklch(0.996, 0.002, PAPER), dark: oklch(0.25, 0.007, PAPER) },
 
-  /** Text tiers. */
-  fg: { light: oklch(0.205, 0.022, INK), dark: oklch(0.952, 0.008, INK) },
-  "fg-muted": { light: oklch(0.405, 0.022, INK), dark: oklch(0.79, 0.014, INK) },
-  "fg-subtle": { light: oklch(0.49, 0.02, INK), dark: oklch(0.685, 0.016, INK) },
+  /** Text tiers. Sumi ink: nearly black, never pure. */
+  fg: { light: oklch(0.205, 0.006, PAPER), dark: oklch(0.945, 0.011, PAPER) },
+  "fg-muted": { light: oklch(0.42, 0.009, PAPER), dark: oklch(0.775, 0.012, PAPER) },
+  "fg-subtle": { light: oklch(0.505, 0.01, PAPER), dark: oklch(0.67, 0.012, PAPER) },
 
-  /** Lines. `line-control` is the only one that has to be seen to use the UI (3:1). */
-  line: { light: oklch(0.895, 0.011, INK), dark: oklch(0.302, 0.018, INK) },
-  "line-strong": { light: oklch(0.81, 0.015, INK), dark: oklch(0.41, 0.02, INK) },
-  "line-control": { light: oklch(0.6, 0.02, INK), dark: oklch(0.56, 0.02, INK) },
+  /** Lines. `contour` is the keyline round a card, a print or a control; the rest divide what is inside one. */
+  contour: { light: oklch(0.255, 0.007, PAPER), dark: oklch(0.6, 0.012, PAPER) },
+  line: { light: oklch(0.888, 0.012, PAPER), dark: oklch(0.305, 0.008, PAPER) },
+  "line-strong": { light: oklch(0.79, 0.014, PAPER), dark: oklch(0.42, 0.01, PAPER) },
+  "line-control": { light: oklch(0.255, 0.007, PAPER), dark: oklch(0.6, 0.012, PAPER) },
 
-  /** The brand green. `accent` is for text and icons, `accent-fill` for the one main action. */
-  accent: { light: oklch(0.46, 0.14, 149), dark: oklch(0.86, 0.235, 146) },
-  "accent-fill": { light: oklch(0.415, 0.125, 150), dark: "#00ff41" },
-  "accent-fill-hover": { light: oklch(0.345, 0.105, 151), dark: oklch(0.93, 0.18, 147) },
-  "on-accent": { light: "#ffffff", dark: oklch(0.178, 0.014, INK) },
-  "accent-soft": { light: oklch(0.935, 0.055, 150), dark: oklch(0.29, 0.06, 151) },
+  /** Ink does the work: links and the one main action. */
+  accent: { light: oklch(0.205, 0.006, PAPER), dark: oklch(0.945, 0.011, PAPER) },
+  "accent-fill": { light: oklch(0.205, 0.006, PAPER), dark: oklch(0.945, 0.011, PAPER) },
+  "accent-fill-hover": { light: oklch(0.34, 0.009, PAPER), dark: oklch(0.86, 0.013, PAPER) },
+  "on-accent": { light: oklch(0.985, 0.005, PAPER), dark: oklch(0.182, 0.005, PAPER) },
+  "accent-soft": { light: oklch(0.928, 0.012, PAPER), dark: oklch(0.29, 0.008, PAPER) },
 
-  /** Signal: the original terminal green, the same in both themes. For slabs and the mark. */
-  signal: { light: "#00ff41", dark: "#00ff41" },
-  "on-signal": { light: oklch(0.178, 0.014, INK), dark: oklch(0.178, 0.014, INK) },
-  "on-signal-muted": { light: oklch(0.3, 0.05, INK), dark: oklch(0.3, 0.05, INK) },
+  /** The seal. The only colour, and rare: it marks something Craig has checked or signed. */
+  seal: { light: oklch(0.53, 0.185, SEAL), dark: oklch(0.575, 0.185, SEAL) },
+  "on-seal": { light: oklch(0.985, 0.005, PAPER), dark: oklch(0.99, 0.004, PAPER) },
+  "seal-text": { light: oklch(0.5, 0.18, SEAL), dark: oklch(0.72, 0.15, SEAL) },
 
-  /** Status. Healthy is plain text; these are for things that need attention. */
-  success: { light: oklch(0.46, 0.13, 155), dark: oklch(0.82, 0.17, 155) },
-  "success-soft": { light: oklch(0.94, 0.045, 155), dark: oklch(0.29, 0.05, 155) },
-  warning: { light: oklch(0.48, 0.11, 70), dark: oklch(0.84, 0.15, 82) },
-  "warning-soft": { light: oklch(0.95, 0.055, 85), dark: oklch(0.3, 0.05, 80) },
-  danger: { light: oklch(0.49, 0.18, 27), dark: oklch(0.77, 0.14, 24) },
-  "danger-soft": { light: oklch(0.945, 0.03, 25), dark: oklch(0.29, 0.065, 25) },
-  "danger-fill": { light: oklch(0.49, 0.18, 27), dark: oklch(0.77, 0.14, 24) },
-  "on-danger": { light: "#ffffff", dark: oklch(0.178, 0.014, INK) },
-  info: { light: oklch(0.47, 0.14, 255), dark: oklch(0.79, 0.11, 245) },
-  "info-soft": { light: oklch(0.945, 0.03, 250), dark: oklch(0.29, 0.05, 250) },
+  /** Behind an open panel. */
+  scrim: { light: "rgb(24 23 20 / 0.55)", dark: "rgb(0 0 0 / 0.7)" },
 
-  /** Illustration only: armour, cloth and shadow in the agent portraits. */
-  "arms-ink": { light: oklch(0.21, 0.022, INK), dark: oklch(0.15, 0.014, INK) },
-  "arms-paper": { light: oklch(0.985, 0.006, INK), dark: oklch(0.955, 0.01, INK) },
-  "arms-steel": { light: oklch(0.72, 0.018, INK), dark: oklch(0.7, 0.02, INK) },
-  "arms-steel-dark": { light: oklch(0.56, 0.02, INK), dark: oklch(0.52, 0.02, INK) },
+  /** Status, for the review desk. Healthy is plain text; these are for things that need attention. */
+  success: { light: oklch(0.45, 0.085, 155), dark: oklch(0.8, 0.1, 155) },
+  "success-soft": { light: oklch(0.935, 0.03, 150), dark: oklch(0.28, 0.035, 155) },
+  warning: { light: oklch(0.475, 0.1, 70), dark: oklch(0.83, 0.12, 82) },
+  "warning-soft": { light: oklch(0.94, 0.05, 85), dark: oklch(0.3, 0.045, 80) },
+  danger: { light: oklch(0.47, 0.17, 25), dark: oklch(0.77, 0.13, 24) },
+  "danger-soft": { light: oklch(0.935, 0.03, 30), dark: oklch(0.29, 0.06, 25) },
+  "danger-fill": { light: oklch(0.47, 0.17, 25), dark: oklch(0.77, 0.13, 24) },
+  "on-danger": { light: oklch(0.985, 0.005, PAPER), dark: oklch(0.182, 0.005, PAPER) },
+  info: { light: oklch(0.45, 0.085, 250), dark: oklch(0.79, 0.085, 245) },
+  "info-soft": { light: oklch(0.935, 0.02, 245), dark: oklch(0.285, 0.035, 250) },
 } satisfies Record<string, Themed>;
 
 export type ColorRole = keyof typeof color;
@@ -128,80 +128,25 @@ export const contrastPairs: { fg: ColorRole; bg: ColorRole; min: number; use: st
   { fg: "accent", bg: "canvas", min: 4.5, use: "Links" },
   { fg: "accent", bg: "accent-soft", min: 4.5, use: "Selected tabs" },
   { fg: "on-accent", bg: "accent-fill", min: 4.5, use: "Main button" },
-  { fg: "on-signal", bg: "signal", min: 7, use: "Signal slab" },
-  { fg: "on-signal-muted", bg: "signal", min: 4.5, use: "Small text on the signal slab" },
+  { fg: "on-accent", bg: "accent-fill-hover", min: 4.5, use: "Main button, hovered" },
+  { fg: "on-seal", bg: "seal", min: 4.5, use: "Seal stamp" },
+  { fg: "seal-text", bg: "canvas", min: 4.5, use: "Seal red as text" },
+  { fg: "seal-text", bg: "raised", min: 4.5, use: "Seal red as text on a card" },
   { fg: "success", bg: "success-soft", min: 4.5, use: "Success badge" },
   { fg: "warning", bg: "warning-soft", min: 4.5, use: "Warning badge" },
   { fg: "danger", bg: "danger-soft", min: 4.5, use: "Error message" },
   { fg: "on-danger", bg: "danger-fill", min: 4.5, use: "Destructive button" },
   { fg: "info", bg: "info-soft", min: 4.5, use: "Info badge" },
+  { fg: "contour", bg: "canvas", min: 3, use: "Keylines on paper" },
+  { fg: "contour", bg: "raised", min: 3, use: "Keylines on a sheet" },
   { fg: "line-control", bg: "raised", min: 3, use: "Input borders" },
 ];
-
-/* ---------- agent colours ---------- */
-
-/** Hue and chroma per agent. Lightness is solved per theme, so the text always passes AA. */
-export const agentHue: Record<string, { h: number; c: number }> = {
-  sovereign: { h: 72, c: 0.16 },
-  forge: { h: 27, c: 0.2 },
-  prism: { h: 306, c: 0.2 },
-  scribe: { h: 277, c: 0.17 },
-  compass: { h: 183, c: 0.12 },
-  aragon: { h: 146, c: 0.2 },
-  deliver: { h: 128, c: 0.17 },
-  recon: { h: 46, c: 0.18 },
-  lore: { h: 292, c: 0.16 },
-  sage: { h: 236, c: 0.14 },
-  kira: { h: 355, c: 0.19 },
-  executor: { h: 163, c: 0.14 },
-  planner: { h: 97, c: 0.15 },
-  verify: { h: 214, c: 0.12 },
-  heartbeat: { h: 14, c: 0.19 },
-  atlas: { h: 262, c: 0.17 },
-  "meta-sovereign": { h: 58, c: 0.15 },
-  "sovereign-r17": { h: 40, c: 0.12 },
-  pulse: { h: 335, c: 0.17 },
-};
-
-const AGENT_MIN_CONTRAST = 5;
-
-function solveLightness(h: number, c: number, surfaces: string[], from: number, step: number): string {
-  for (let l = from; l > 0.2 && l < 0.98; l += step) {
-    const hex = oklch(l, c, h);
-    if (surfaces.every((s) => contrast(hex, s) >= AGENT_MIN_CONTRAST)) return hex;
-  }
-  throw new Error(`No readable lightness for hue ${h}`);
-}
-
-export interface AgentColor {
-  /** Readable as text on every surface and on `soft`. */
-  text: Themed;
-  /** Quiet tint for panels behind the agent. */
-  soft: Themed;
-  /** Full-strength cloth colour, same in both themes. Illustration only. */
-  solid: Themed;
-}
-
-export function agentColor(slug: string): AgentColor {
-  const { h, c } = agentHue[slug];
-  const soft = { light: oklch(0.93, c * 0.22, h), dark: oklch(0.275, c * 0.3, h) };
-  const neutral = (t: ThemeName) => [color.sunken[t], color.canvas[t], color.raised[t], color.overlay[t]];
-  const solid = oklch(0.66, c, h);
-  return {
-    soft,
-    text: {
-      light: solveLightness(h, c, [...neutral("light"), soft.light], 0.6, -0.005),
-      dark: solveLightness(h, c, [...neutral("dark"), soft.dark], 0.68, 0.005),
-    },
-    solid: { light: solid, dark: solid },
-  };
-}
 
 /* ---------- type ---------- */
 
 /** Three voices: the site speaks in sans, people and agents in serif, machines in mono. */
 export const font = {
-  sans: { variable: "--font-archivo", fallback: "ui-sans-serif, system-ui, sans-serif", use: "Headings, interface, short copy" },
+  sans: { variable: "--font-geist-sans", fallback: "ui-sans-serif, system-ui, sans-serif", use: "Headings, interface, short copy" },
   serif: { variable: "--font-source-serif", fallback: "ui-serif, Georgia, serif", use: "Articles and anything an agent says" },
   mono: { variable: "--font-geist-mono", fallback: "ui-monospace, Menlo, monospace", use: "Code, dates, identifiers" },
 } as const;
@@ -209,12 +154,12 @@ export const font = {
 /** px size / unitless line height / tracking in em / weight */
 export const type = {
   meta: { size: 12, line: 1.5, tracking: 0, weight: 400, use: "Dates, captions" },
-  small: { size: 14, line: 1.5, tracking: 0, weight: 400, use: "Controls, table rows" },
-  body: { size: 16, line: 1.6, tracking: 0, weight: 400, use: "Default text" },
-  lead: { size: 20, line: 1.55, tracking: -0.003, weight: 400, use: "Introductions, article text" },
-  title: { size: 24, line: 1.25, tracking: -0.012, weight: 640, use: "Card and section titles" },
-  heading: { size: 36, line: 1.12, tracking: -0.022, weight: 660, use: "Page and section headings" },
-  display: { size: 64, line: 1.0, tracking: -0.034, weight: 680, use: "One per page, at most" },
+  small: { size: 14, line: 1.5, tracking: -0.003, weight: 400, use: "Controls, card text" },
+  body: { size: 16, line: 1.6, tracking: -0.006, weight: 400, use: "Default text" },
+  lead: { size: 20, line: 1.5, tracking: -0.014, weight: 400, use: "Introductions, article text" },
+  title: { size: 24, line: 1.25, tracking: -0.028, weight: 600, use: "Section titles" },
+  heading: { size: 40, line: 1.08, tracking: -0.042, weight: 600, use: "Page headings" },
+  display: { size: 72, line: 0.98, tracking: -0.055, weight: 600, use: "One per page, at most" },
 } as const;
 
 /* ---------- space, shape, depth, motion ---------- */
@@ -222,25 +167,26 @@ export const type = {
 /** 4px base. Inside a group use 1 to 4; between groups 6 to 8; between sections 12 up. */
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64, 24: 96, 32: 128 } as const;
 
+/** Paper is cut, not moulded: one small corner everywhere, and full circles for crests. */
 export const radius = {
   control: { px: 4, use: "Buttons, inputs, badges" },
-  panel: { px: 8, use: "Cards, tables, code" },
-  frame: { px: 12, use: "Dialogs, portraits" },
+  panel: { px: 4, use: "Cards, prints, tables" },
+  frame: { px: 6, use: "Dialogs" },
 } as const;
 
-/** Light comes from above. Dark mode adds a top edge, because shadows barely show there. */
+/** Sheets lie flat until touched. A lifted sheet throws a soft, warm shadow. */
 export const elevation = {
   raised: {
-    light: "0 1px 2px rgb(10 30 18 / 0.06), 0 1px 3px rgb(10 30 18 / 0.10)",
-    dark: "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.40)",
+    light: "0 1px 0 rgb(32 29 22 / 0.04)",
+    dark: "0 0 0 rgb(0 0 0 / 0)",
   },
   hover: {
-    light: "0 2px 4px -1px rgb(10 30 18 / 0.08), 0 8px 16px -4px rgb(10 30 18 / 0.14)",
-    dark: "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px -4px rgb(0 0 0 / 0.55)",
+    light: "0 1px 1px rgb(32 29 22 / 0.06), 0 14px 24px -14px rgb(32 29 22 / 0.38)",
+    dark: "0 16px 28px -14px rgb(0 0 0 / 0.85)",
   },
   overlay: {
-    light: "0 4px 6px -2px rgb(10 30 18 / 0.06), 0 16px 32px -6px rgb(10 30 18 / 0.20)",
-    dark: "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 16px 36px -6px rgb(0 0 0 / 0.70)",
+    light: "0 2px 4px rgb(32 29 22 / 0.06), 0 28px 56px -20px rgb(32 29 22 / 0.34)",
+    dark: "0 28px 60px -18px rgb(0 0 0 / 0.9)",
   },
 } satisfies Record<string, Themed>;
 
@@ -248,7 +194,7 @@ export const motion = {
   duration: {
     quick: { ms: 120, use: "Hover, press" },
     base: { ms: 200, use: "Menus, dialogs, toasts" },
-    slow: { ms: 480, use: "The one entrance on a page" },
+    slow: { ms: 420, use: "A tile opening, a crest turning" },
   },
   easing: {
     out: { value: "cubic-bezier(0.2, 0.7, 0.2, 1)", use: "Things arriving" },
@@ -257,6 +203,6 @@ export const motion = {
 } as const;
 
 export const layout = {
-  page: { px: 1200, use: "Page width" },
+  page: { px: 1360, use: "Page width" },
   text: { px: 680, use: "Longest comfortable line for articles" },
 } as const;

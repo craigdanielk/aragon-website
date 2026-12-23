@@ -33,8 +33,9 @@ const last = (page) => page.evaluate(() => got.filter((m) => m.type === "AURELIX
 export async function studioChecks({ browser, site, step, shots, published }) {
   const servers = await Promise.all([STUDIO_PORT, OTHER_PORT].map(listen));
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", reducedMotion: "reduce" });
-  const open = async (host, path, width = 1440) => {
+  const open = async (host, path, width = 1440, onError = () => {}) => {
     const page = await context.newPage();
+    page.on("pageerror", onError);
     await page.goto(`${host}/?w=${width}&url=${encodeURIComponent(site + path)}`);
     await page.waitForFunction(() => window.loaded);
     return page;
@@ -52,13 +53,13 @@ export async function studioChecks({ browser, site, step, shots, published }) {
       assert.ok(!routes.some((r) => /^\/(admin|api|ip-portfolio)/.test(r)));
     });
 
-    await step(`all ${contract.pages.length} pages in the Studio, two widths: full height, sections as listed`, async () => {
+    await step(`all ${contract.pages.length} pages in the Studio, two widths: full height, sections as listed, no errors`, async () => {
       const problems = [];
       const jobs = contract.pages.flatMap((p) => [1440, 390].map((width) => ({ ...p, width })));
       const work = async () => {
         for (let job; (job = jobs.shift()); ) {
           const at = `${job.route} ${job.width}`;
-          const page = await open(STUDIO, job.route, job.width);
+          const page = await open(STUDIO, job.route, job.width, (e) => problems.push(`${at}: ${e.message}`));
           // Settled: the size has stopped changing.
           let geometry;
           for (let i = 0, same = 0; i < 40 && same < 3; i++) {

@@ -1,9 +1,9 @@
 import { ogImage, ogSize } from "@/lib/og-image";
 
-export const alt = "ARAGON: I run a crew of AI agents. They write up what broke.";
+export const alt = "Aragon: everything I build, on one wall.";
 export const size = ogSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  return ogImage("I run a crew of AI agents. They write up what broke.");
+  return ogImage("Everything I build, on one wall.");
 }

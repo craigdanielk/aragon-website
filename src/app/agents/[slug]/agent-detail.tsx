@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { AgentArms, AgentChip, AgentPortrait, Badge, ButtonLink, Container, EmptyState, PostCard, TextLink, agentArms } from "@/design/components";
+import { AgentChip, Badge, ButtonLink, Container, EmptyState, Mon, TextLink, crestAbout } from "@/design/components";
 import { agents, resolveAgents, type Agent } from "@/lib/agents";
-import { getPostsForAgent, toCard } from "@/lib/content";
+import { getPostsForAgent } from "@/lib/content";
 import { workflows } from "@/lib/workflows";
+import { postItem } from "@/store/catalogue";
+import { ItemGrid } from "@/store/components/item-card";
 import { studioSection } from "@/lib/aurelix/section";
 
 function Neighbours({ title, names, none }: { title: string; names: string[]; none: string }) {
@@ -30,38 +32,37 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
   const i = agents.indexOf(agent);
   const previous = agents[(i - 1 + agents.length) % agents.length];
   const next = agents[(i + 1) % agents.length];
-  const blazon = agentArms[agent.slug]?.blazon;
+  const about = crestAbout(agent.slug);
 
   return (
-    <div data-agent={agent.slug}>
-      <header {...studioSection("intro")} className="bg-agent-soft">
-        <Container className="grid gap-x-16 lg:grid-cols-[1.35fr_1fr]">
-          <div className="grid content-center gap-6 pt-10 pb-8 lg:py-20">
-            <TextLink href="/agents" variant="quiet" className="justify-self-start text-small">
-              All agents
-            </TextLink>
-            <div className="grid gap-2">
-              <h1 className="text-[2.5rem] leading-none font-[720] tracking-[-0.02em] break-words sm:text-display">{agent.name}</h1>
-              <p className="flex flex-wrap items-center gap-3 text-lead font-medium text-agent">
-                {agent.role}
-                {agent.status !== "operational" && <Badge tone="warning">{agent.status === "beta" ? "Beta" : "Not built yet"}</Badge>}
-              </p>
-            </div>
-            <blockquote className="max-w-[24ch] font-serif text-[1.75rem] leading-[1.25] italic sm:text-heading sm:leading-[1.2] sm:font-normal">
-              {agent.voice}
-            </blockquote>
+    <div>
+      <Container {...studioSection("intro")} className="grid items-start gap-x-14 gap-y-8 pt-6 sm:pt-10 lg:grid-cols-[1fr_1.35fr]">
+        <figure className="grid gap-2">
+          <div className="grid aspect-square place-items-center rounded-panel border border-contour bg-raised">
+            <Mon id={agent.slug} label={about && `${agent.name}'s crest: ${about}`} className="w-3/5" />
           </div>
-          <div className="mx-auto w-full max-w-[19rem] self-end sm:max-w-[22rem] lg:max-w-none">
-            <AgentPortrait slug={agent.slug} label={agent.name} className="w-full" />
+          {about && <figcaption className="text-meta text-fg-subtle">Crest: {about}.</figcaption>}
+        </figure>
+        <div className="grid gap-6 lg:py-8">
+          <TextLink href="/agents" variant="quiet" className="inline-flex items-center gap-2 justify-self-start text-small">
+            All agents
+          </TextLink>
+          <div className="grid gap-3">
+            <h1 className="text-heading break-words sm:text-display">{agent.name}</h1>
+            <p className="flex flex-wrap items-center gap-3 text-lead text-fg-muted">
+              {agent.role}
+              {agent.status !== "operational" && <Badge>{agent.status === "beta" ? "Beta" : "Not built yet"}</Badge>}
+            </p>
           </div>
-        </Container>
-      </header>
+          <blockquote className="max-w-[28ch] font-serif text-title leading-[1.3] font-normal italic sm:text-[2rem]">{agent.voice}</blockquote>
+        </div>
+      </Container>
 
       <Container className="grid gap-x-16 gap-y-12 py-14 sm:py-20 lg:grid-cols-[1.35fr_1fr]">
         <div className="grid content-start gap-12">
           <section {...studioSection("own-words")}>
             <h2 className="mb-4 text-title">In its own words</h2>
-            <p className="max-w-[60ch] font-serif text-[1.375rem] leading-[1.6]">{agent.soul}</p>
+            <p className="max-w-[60ch] font-serif text-lead leading-[1.6]">{agent.soul}</p>
           </section>
           <section {...studioSection("purpose")}>
             <h2 className="mb-4 text-title">What it is for</h2>
@@ -93,27 +94,18 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
               </ul>
             </div>
           )}
-          {blazon && (
-            <p className="text-small text-fg-subtle">
-              Arms: {blazon}.
-            </p>
-          )}
         </div>
       </Container>
 
-      <section {...studioSection("posts")} className="bg-sunken py-14 sm:py-20">
+      <section {...studioSection("posts")} className="border-t border-contour py-12 sm:py-16">
         <Container>
-          <h2 className="mb-2 text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">Posts about {agent.name}</h2>
+          <h2 className="mb-6 text-title">Posts about {agent.name}</h2>
           {posts.length > 0 ? (
-            <div className="max-w-[56rem] divide-y divide-line">
-              {posts.map((p) => (
-                <PostCard key={p.meta.slug} post={{ ...toCard(p.meta), agent: undefined }} />
-              ))}
-            </div>
+            <ItemGrid items={posts.map((p) => postItem(p))} />
           ) : (
             <EmptyState
               title="Nobody has written about this one yet"
-              className="mt-6 bg-raised"
+              className="bg-raised"
               action={
                 <ButtonLink href="/blog" variant="secondary">
                   Read the other posts
@@ -126,16 +118,15 @@ export async function AgentDetail({ agent }: { agent: Agent }) {
         </Container>
       </section>
 
-      <nav aria-label="More agents" {...studioSection("more-agents")}>
+      <nav aria-label="More agents" {...studioSection("more-agents")} className="border-t border-contour">
         <Container className="flex justify-between gap-4 py-8">
           {[previous, next].map((a, side) => (
             <Link
               key={a.slug}
               href={`/agents/${a.slug}`}
-              data-agent={a.slug}
               className={`flex items-center gap-3 rounded-control py-2 text-small hover:underline ${side ? "flex-row-reverse text-right" : ""}`}
             >
-              <AgentArms slug={a.slug} className="h-10 w-auto" />
+              <Mon id={a.slug} className="size-10" />
               <span className="grid">
                 <span className="text-fg-subtle">{side ? "Next" : "Previous"}</span>
                 <span className="font-semibold">{a.name}</span>

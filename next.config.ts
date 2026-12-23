@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      // This agent worked for one former employer and is no longer shown.
+      { source: "/agents/sovereign-:rest(r\\d+)", destination: "/agents", permanent: true },
+    ];
+  },
   async headers() {
     // The strict rules are the default: only plain addresses, which is what every
     // public page has, get the public one.

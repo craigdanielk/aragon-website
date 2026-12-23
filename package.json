@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint && npm run check:design",
     "design:build": "node scripts/design/build-tokens.mjs",
-    "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/design/check-colors.mjs",
+    "logos:build": "node scripts/store/build-logos.mjs",
+    "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/store/build-logos.mjs --check && node scripts/design/check-colors.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:db": "node --test tests/db/*.test.mjs",
     "test:e2e": "node tests/e2e/journey.mjs"
@@ -20,13 +21,14 @@
     "@supabase/supabase-js": "^2.99.2",
     "framer-motion": "^12.36.0",
     "gray-matter": "^4.0.3",
-    "next": "16.1.6",
+    "next": "16.2.12",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-markdown": "^10.1.0",
     "reading-time": "^1.5.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
+    "simple-icons": "16.36.0",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
@@ -38,7 +40,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.2.12",
     "magic-string": "^0.30.21",
     "tailwindcss": "^4",
     "typescript": "^5"

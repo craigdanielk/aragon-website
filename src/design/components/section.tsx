@@ -22,9 +22,9 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, children, before, size = "display", className }: PageHeaderProps) {
   return (
-    <header {...studioSection("intro")} className={cx("grid gap-5 pt-12 pb-10 sm:pt-20 sm:pb-14", className)}>
+    <header {...studioSection("intro")} className={cx("grid gap-5 pt-10 pb-8 sm:pt-16 sm:pb-12", className)}>
       {before && <div className="text-small text-fg-subtle">{before}</div>}
-      <h1 className={size === "display" ? "max-w-[18ch] text-[2.5rem] font-[680] leading-none tracking-[-0.03em] sm:text-display" : "max-w-[26ch] text-heading"}>
+      <h1 className={size === "display" ? "max-w-[18ch] text-heading sm:text-[3.5rem] sm:leading-none sm:tracking-[-0.05em]" : "max-w-[26ch] text-heading"}>
         {title}
       </h1>
       {children && <div className="max-w-[58ch] text-lead text-fg-muted">{children}</div>}
@@ -49,12 +49,12 @@ export interface SectionProps extends StudioProps {
 
 export function Section({ title, intro, action, tone = "canvas", id, size, className, children, ...section }: SectionProps) {
   return (
-    <section id={id} {...(id && studioSection(id))} {...section} className={cx("py-14 sm:py-24", tone === "sunken" && "bg-sunken", className)}>
+    <section id={id} {...(id && studioSection(id))} {...section} className={cx("py-12 sm:py-20", tone === "sunken" && "bg-sunken", className)}>
       <Container size={size}>
         {(title || action) && (
           <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-10">
             <div className="grid gap-3">
-              {title && <h2 className="text-[1.75rem] leading-tight font-[660] tracking-[-0.022em] sm:text-heading">{title}</h2>}
+              {title && <h2 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] sm:text-heading">{title}</h2>}
               {intro && <p className="max-w-[58ch] text-body text-fg-muted">{intro}</p>}
             </div>
             {action}

@@ -3,7 +3,7 @@ import { ButtonLink, Container, EmptyState, PageHeader, Table } from "@/design/c
 import { getPrivateRepos } from "@/lib/repo-tags";
 
 export const metadata: Metadata = {
-  title: "IP Portfolio — ARAGON",
+  title: "IP portfolio",
   description: "Repositories scored for how useful they might be outside this system.",
   robots: { index: false, follow: false },
 };
