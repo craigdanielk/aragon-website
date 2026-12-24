@@ -50,6 +50,9 @@ function newestFirst(a: Post, b: Post): number {
   return new Date(b.meta.date).getTime() - new Date(a.meta.date).getTime();
 }
 
+/** Whether a file in this repository holds a public post at this address. */
+export const hasBlogFile = (slug: string): boolean => getPostsFromDir("blog").some((p) => p.meta.slug === slug);
+
 /** Database posts and MDX files together. The database wins on a shared slug. */
 async function loadBlog(): Promise<{ posts: Post[]; known: boolean }> {
   const { posts, retired, known } = await loadPublished();

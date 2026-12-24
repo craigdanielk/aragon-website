@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { AdminPost, Revision } from "./admin-db";
 
 // Mirrors the content engine's story-package-v1 schema. The database repeats
 // the checks that matter for safety.
@@ -117,6 +118,29 @@ export function parseStoryPackage(input: unknown): Result {
   const story = Object.fromEntries(FIELDS.filter((k) => k !== "status").map((k) => [k, p[k]]));
   const hash = createHash("sha256").update(JSON.stringify(sortKeys(story))).digest("hex");
   return { ok: true, story: story as unknown as StoryPackage, hash };
+}
+
+/** What the sender must know when nothing was saved: which version is current, and whether evidence was left out. */
+export function describeUnchanged(story: StoryPackage, post: AdminPost, revisions: Revision[]) {
+  // The store trims titles and excerpts, and saves plain line ends.
+  const words = (s: Omit<StoryPackage, "slug" | "evidence" | "redaction_report" | "stream"> & { stream: string | null }) =>
+    JSON.stringify([s.title.trim(), s.excerpt.trim(), s.pillar, s.tags, s.author_type, s.agent, s.stream, s.body.replaceAll("\r\n", "\n")]);
+  const sent = words(story);
+  const current = revisions.find((r) => r.id === post.current_revision_id);
+  const holder = [current, ...revisions].find((r) => r && words({ ...r, agent: r.agent_slug }) === sent);
+  const evidenceSaved = story.evidence.every((e) => post.evidence.includes(e));
+  return {
+    version: holder?.revision_no ?? null,
+    current_version: current?.revision_no ?? null,
+    evidence_saved: evidenceSaved,
+    message: [
+      "Nothing was saved.",
+      holder && holder === current
+        ? `Version ${holder.revision_no} already holds this text and is the current version.`
+        : `${holder ? `Version ${holder.revision_no}` : "An earlier version"} already holds this text, but version ${current?.revision_no} is the current one.`,
+      ...(evidenceSaved ? [] : ["The package names evidence that the desk does not have; it was not saved either."]),
+    ].join(" "),
+  };
 }
 
 function sortKeys(value: unknown): unknown {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { callStore, missingSettings, StoreError } from "@/lib/aragon/admin-db";
+import { callStore, getPostBySlug, listRevisions, missingSettings, StoreError } from "@/lib/aragon/admin-db";
 import { sameSecret } from "@/lib/aragon/session";
-import { PACKAGE_MAX_BYTES, parseStoryPackage } from "@/lib/aragon/story-package";
+import { describeUnchanged, PACKAGE_MAX_BYTES, parseStoryPackage } from "@/lib/aragon/story-package";
 import { readJson } from "@/lib/server/request-guard";
 
 const MIN_SECRET_LENGTH = 32;
@@ -30,9 +30,13 @@ export async function POST(request: Request) {
       p_package: parsed.story,
       p_package_hash: parsed.hash,
     });
-    return reply(result.result === "created" ? 201 : 200, {
-      result: result.result, slug: parsed.story.slug, status: result.status,
-    });
+    const answer = { result: result.result, slug: parsed.story.slug, status: result.status };
+    if (result.result === "unchanged") {
+      const post = await getPostBySlug(parsed.story.slug);
+      if (!post) throw new StoreError("unavailable");
+      return reply(200, { ...answer, ...describeUnchanged(parsed.story, post, await listRevisions(post.id)) });
+    }
+    return reply(result.result === "created" ? 201 : 200, answer);
   } catch (error) {
     const code = error instanceof StoreError ? error.code : "unavailable";
     if (code === "slug_taken") {
