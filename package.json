@@ -12,7 +12,8 @@
     "check:design": "node scripts/design/build-tokens.mjs --check && node scripts/store/build-logos.mjs --check && node scripts/design/check-colors.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:db": "node --test tests/db/*.test.mjs",
-    "test:e2e": "node tests/e2e/journey.mjs"
+    "test:e2e": "node tests/e2e/journey.mjs",
+    "test:chat": "node tests/e2e/chat.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

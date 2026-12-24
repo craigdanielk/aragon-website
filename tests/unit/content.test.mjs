@@ -6,7 +6,7 @@ import { diffLines } from "../../src/lib/aragon/diff.ts";
 import { deriveVerifier, verifierHash } from "../../src/lib/aragon/password.ts";
 import { cleanExcerpt } from "../../src/lib/excerpt.ts";
 import { jsonLd } from "../../src/lib/json-ld.ts";
-import { bodyProblems, parseStoryPackage } from "../../src/lib/aragon/story-package.ts";
+import { bodyProblems, describeUnchanged, parseStoryPackage } from "../../src/lib/aragon/story-package.ts";
 import { readJson } from "../../src/lib/server/request-guard.ts";
 import { fetchPublicPage, isPublicAddress } from "../../src/lib/server/safe-fetch.ts";
 
@@ -29,6 +29,23 @@ test("a valid package passes, and its claimed status is dropped", () => {
   assert.equal(draft.hash, claimed.hash);
   const reordered = parseStoryPackage(Object.fromEntries(Object.entries(good()).reverse()));
   assert.ok(reordered.ok && reordered.hash === draft.hash);
+});
+
+test("a sender learns which version is current, and that new evidence was not saved", () => {
+  const { story } = parseStoryPackage({ ...good(), title: " A good story ", body: `${good().body}\r\nThe end.` });
+  const first = { ...story, id: "a", revision_no: 1, agent_slug: "sage", title: "A good story", body: `${good().body}\nThe end.` };
+  const second = { ...first, id: "b", revision_no: 2, body: "Other words." };
+  const third = { ...first, id: "c", revision_no: 3 };
+  const say = (current, revisions, evidence = story.evidence) => describeUnchanged({ ...story, evidence }, { current_revision_id: current, evidence: story.evidence }, revisions);
+
+  const same = say("a", [first]);
+  assert.deepEqual([same.version, same.current_version, same.evidence_saved], [1, 1, true]);
+  assert.match(same.message, /is the current version\.$/);
+  const older = say("b", [second, first], [`sha256:${"b".repeat(64)}`]);
+  assert.deepEqual([older.version, older.current_version, older.evidence_saved], [1, 2, false]);
+  assert.match(older.message, /Version 1 already holds this text, but version 2 is the current one\. .*evidence.*not saved/);
+  // Someone went back to the first text: it is current again, as version 3.
+  assert.equal(say("c", [third, second, first]).version, 3);
 });
 
 test("each broken field is named", () => {

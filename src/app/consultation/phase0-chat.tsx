@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
-import { Button, ButtonLink, Container, ErrorState, Input, LogoMark, PageHeader, Prose, Spinner, Textarea, cx } from "@/design/components";
+import { Button, ButtonLink, Container, ErrorState, Input, LogoMark, PageHeader, Prose, Spinner, TextLink, Textarea, cx } from "@/design/components";
+import { eventData } from "@/lib/event-stream";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { PHASE0_INITIAL_MESSAGE } from "@/lib/phase0-system-prompt";
 import { UrlIntake } from "./url-intake";
@@ -161,12 +162,14 @@ export function Phase0Chat() {
   const [viewState, setViewState] = useState<ViewState>("url-intake");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [chatError, setChatError] = useState("");
   const [businessContext, setBusinessContext] = useState<BusinessIntelligence | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const phase = detectPhase(messages);
-  const complete = isConversationComplete(messages);
+  // A proposal starts with the marker, so it only counts once the reply has ended.
+  const complete = !isStreaming && isConversationComplete(messages);
 
   const handleIntelligenceComplete = (intelligence: BusinessIntelligence) => {
     setBusinessContext(intelligence);
@@ -197,7 +200,8 @@ export function Phase0Chat() {
     const trimmed = input.trim();
     if (!trimmed || isStreaming) return;
 
-    setError("");
+    setChatError("");
+    let reason = "The assistant could not finish its reply.";
     const userMessage: Message = { role: "user", content: trimmed };
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
@@ -216,64 +220,33 @@ export function Phase0Chat() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || "Failed to get response");
+        // A 4xx says what the visitor can do; anything else is our problem.
+        if (res.status < 500 && errData.error) reason = errData.error;
+        throw new Error(`Chat answered ${res.status}`);
       }
+      if (!res.body) throw new Error("No response stream");
 
-      const reader = res.body?.getReader();
-      if (!reader) throw new Error("No response stream");
-
-      const decoder = new TextDecoder();
       let assistantContent = "";
-      let buffer = "";
+      let finished = false;
 
       // Add a placeholder assistant message
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const data = line.slice(6);
-            if (data === "[DONE]") continue;
-
-            try {
-              const parsed = JSON.parse(data);
-              if (parsed.text) {
-                assistantContent += parsed.text;
-                setMessages((prev) => {
-                  const updated = [...prev];
-                  updated[updated.length - 1] = {
-                    role: "assistant",
-                    content: assistantContent,
-                  };
-                  return updated;
-                });
-              }
-            } catch {
-              // Skip malformed
-            }
-          }
+      for await (const data of eventData(res.body)) {
+        if (data === "[DONE]") {
+          finished = true;
+          break;
         }
+        assistantContent += JSON.parse(data).text;
+        setMessages([...newMessages, { role: "assistant", content: assistantContent }]);
       }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
-      );
-      // Remove the empty assistant message if there was an error
-      setMessages((prev) => {
-        if (prev.length > 0 && prev[prev.length - 1].role === "assistant" && prev[prev.length - 1].content === "") {
-          return prev.slice(0, -1);
-        }
-        return prev;
-      });
+      if (!finished) throw new Error("The reply was cut off");
+    } catch {
+      setChatError(reason);
+      // Go back to before this message, and hand the visitor their text back
+      // (in front of anything they typed meanwhile).
+      setMessages(messages);
+      setInput((typed) => (typed.trim() ? `${trimmed}\n\n${typed}` : trimmed));
     } finally {
       setIsStreaming(false);
     }
@@ -329,6 +302,7 @@ export function Phase0Chat() {
     setViewState("url-intake");
     setBusinessContext(null);
     setError("");
+    setChatError("");
     setInput("");
   };
 
@@ -362,6 +336,13 @@ export function Phase0Chat() {
       {error && (
         <ErrorState title="That did not work" className="mb-4">
           {error}
+        </ErrorState>
+      )}
+
+      {chatError && (
+        <ErrorState title="No reply this time" className="mb-4">
+          {chatError} Your message is back in the box below, so you can send it again. Or email Craig at{" "}
+          <TextLink href={`mailto:${CONTACT_EMAIL}`} className="break-all">{CONTACT_EMAIL}</TextLink>.
         </ErrorState>
       )}
 

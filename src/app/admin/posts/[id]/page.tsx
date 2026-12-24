@@ -4,6 +4,7 @@ import {
   getPost, listAgents, listDecisions, listMedia, listRevisions, messageFor, type AdminPost, type Revision,
 } from "@/lib/aragon/admin-db";
 import { formToken, requireAdmin, type Admin } from "@/lib/aragon/session";
+import { hasBlogFile } from "@/lib/content";
 import { movePost } from "../../actions";
 import { Changes } from "../../_components/changes";
 import { Desk } from "../../_components/desk";
@@ -101,7 +102,14 @@ export default async function PostPage({ params, searchParams }: Props) {
               {live && (
                 <p>
                   <TextLink href={`/blog/${post.slug}`}>Public page</TextLink> shows version {live.revision_no}
+                  {live.id !== current.id && `. Publishing version ${current.revision_no} replaces it`}
                 </p>
+              )}
+              {!live && post.status !== "archived" && hasBlogFile(post.slug) && (
+                <Notice>
+                  A story is already public <TextLink href={`/blog/${post.slug}`}>at this address</TextLink>, from a file.
+                  Publishing this one replaces it.
+                </Notice>
               )}
               {post.status === "draft" && lastDecision?.decision === "sent_back" && (
                 <Notice>{lastDecision.decided_by_name} sent this back: {lastDecision.note}</Notice>
@@ -122,9 +130,9 @@ export default async function PostPage({ params, searchParams }: Props) {
               </div>
               {post.redaction_report && (
                 <div>
-                  <dt className="text-fg-subtle">Redaction check passed</dt>
+                  <dt className="text-fg-subtle">The sender reports that its redaction check passed; not checked here</dt>
                   <dd>
-                    {Object.entries(post.redaction_report.removed ?? {}).map(([kind, n]) => `${kind}: ${n}`).join(", ") || "Nothing had to be removed"}
+                    {Object.entries(post.redaction_report.removed ?? {}).map(([kind, n]) => `${kind}: ${n}`).join(", ") || "It reports nothing removed"}
                   </dd>
                 </div>
               )}

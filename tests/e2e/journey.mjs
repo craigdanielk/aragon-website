@@ -22,6 +22,7 @@ const SHOTS = process.env.SHOTS_DIR;
 // Not a tag, but a "<" that must still be escaped in the page data.
 const RETITLED = "How an agent learned patience, or why 2 < 3";
 const EXISTING = "gitops-rag-supabase-pattern"; // A published MDX file.
+const EXISTING_TOO = "why-our-ai-agents-kept-lying-about-completing-tasks";
 
 const step = async (name, fn) => {
   const started = Date.now();
@@ -96,7 +97,10 @@ async function withDatabase(browser) {
       assert.equal((await post(path, story(slug, { redaction_report: { gate_version: "1", passed: false, residual_matches: 1, removed: {} } }), auth)).status, 422);
       assert.equal((await post(path, story(slug, { agent: "nobody" }), auth)).status, 422);
       assert.deepEqual(await post(path, story(slug), auth), { status: 201, body: { result: "created", slug, status: "draft" } });
-      assert.deepEqual(await post(path, story(slug), auth), { status: 200, body: { result: "unchanged", slug, status: "draft" } });
+      const again = await post(path, story(slug), auth);
+      const { message, ...facts } = again.body;
+      assert.deepEqual([again.status, facts], [200, { result: "unchanged", slug, status: "draft", version: 1, current_version: 1, evidence_saved: true }]);
+      assert.match(message, /Nothing was saved\. Version 1 .* is the current version/);
     });
 
     await step("a draft is not public anywhere, and the desk is shut to strangers", async () => {
@@ -135,6 +139,9 @@ async function withDatabase(browser) {
     await step("edit, with an injection attempt, and preview", async () => {
       await p.getByRole("link", { name: "How an agent learned to wait" }).click();
       const body = p.getByLabel("Body");
+      await says("The sender reports that its redaction check passed; not checked here");
+      assert.equal(await p.getByText("Redaction check passed", { exact: true }).count(), 0);
+      assert.equal(await p.getByText("at this address").count(), 0, "nothing stands there yet");
       await body.fill(`${await body.inputValue()}\n\n<script>window.pwned = 1</script>\n\n<img src=x onerror="window.pwned = 2">\n\n[click me](javascript:window.pwned=3)\n\nEdited by Craig.`);
       await press("Save new version");
       await says("New version saved.");
@@ -209,6 +216,7 @@ async function withDatabase(browser) {
       assert.match(await page$(url), /learned patience/);
       await p.goto(postUrl);
       await says("Nothing was lost");
+      await says(/Public page shows version \d+\. Publishing version \d+ replaces it/);
       await p.getByRole("link", { name: /^go back to version/ }).click();
       await says("The form holds the text of version");
       assert.equal(await p.getByLabel("Title").inputValue(), RETITLED);
@@ -221,6 +229,29 @@ async function withDatabase(browser) {
       await press("Publish");
       await says("Published. It is now public.");
       assert.match(await page$(url), /learned patience/);
+    });
+
+    await step("an old story sent again: the sender learns what is current and what was not saved", async () => {
+      const { body } = await post("/api/import/stories", story(slug, { evidence: [`sha256:${"b".repeat(64)}`] }), auth);
+      const current = Number(stack.db.run(`select max(r.revision_no) from public.aragon_post_revisions r join public.aragon_posts p on p.current_revision_id = r.id where p.slug = '${slug}'`));
+      assert.ok(current > 1);
+      assert.deepEqual([body.result, body.version, body.current_version, body.evidence_saved], ["unchanged", 1, current, false]);
+      assert.match(body.message, new RegExp(`version ${current} is the current one.*evidence`));
+      assert.doesNotMatch(stack.db.run(`select evidence::text from public.aragon_posts where slug = '${slug}'`), /bbbb/);
+    });
+
+    await step("the desk says when a file already stands at the address", async () => {
+      assert.equal((await post("/api/import/stories", story(EXISTING_TOO), auth)).status, 201);
+      const tab = await context.newPage();
+      await tab.goto(`/admin/posts/${stack.db.run(`select id from public.aragon_posts where slug = '${EXISTING_TOO}'`)}`);
+      await says("A story is already public", tab);
+      await says("Publishing this one replaces it.", tab);
+      await shot("address-taken", tab);
+      await tab.getByRole("button", { name: "Archive", exact: true }).click(); // Never published, so the file stays public.
+      await says("Archived.", tab);
+      assert.equal(await tab.getByText("A story is already public").count(), 0);
+      assert.equal(await status(`/blog/${EXISTING_TOO}`), 200);
+      await tab.close();
     });
 
     await step("forged, stolen and out-of-role requests are refused", async () => {
@@ -447,9 +478,13 @@ async function withDatabase(browser) {
       assert.equal(progress.status, "QUEUED");
       assert.equal(await status("/api/aurelix/status?id=1"), 404);
       assert.equal((await post("/api/aurelix/submit", form, { Origin: "https://evil.example" })).status, 403);
-      const scope = await post("/api/consultation", { name: "T", email: "a@example.com", projectType: "Other", description: "A thing" });
-      assert.equal(scope.status, 200);
-      assert.ok(scope.body.deliverables.length);
+      const saved = () => stack.db.run("select count(*) from public.phase0_intakes");
+      const before = saved();
+      const closed = await post("/api/consultation", { name: "T", email: "a@example.com", projectType: "Other", description: "A thing" });
+      assert.equal(closed.status, 410);
+      assert.deepEqual(Object.keys(closed.body), ["error"]);
+      assert.match(closed.body.error, /no longer available; please email \S+@\S+ instead\.$/);
+      assert.equal(saved(), before);
       assert.equal((await post("/api/phase0/save", { contactEmail: "a@example.com", conversationHistory: [{ role: "user", content: "hi" }] })).body.saved, true);
       const inside = await post("/api/phase0/extract", { url: stack.env.SUPABASE_URL });
       assert.equal(inside.body.intelligence.seo.title, "127.0.0.1");
