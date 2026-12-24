@@ -478,9 +478,13 @@ async function withDatabase(browser) {
       assert.equal(progress.status, "QUEUED");
       assert.equal(await status("/api/aurelix/status?id=1"), 404);
       assert.equal((await post("/api/aurelix/submit", form, { Origin: "https://evil.example" })).status, 403);
-      const scope = await post("/api/consultation", { name: "T", email: "a@example.com", projectType: "Other", description: "A thing" });
-      assert.equal(scope.status, 200);
-      assert.ok(scope.body.deliverables.length);
+      const saved = () => stack.db.run("select count(*) from public.phase0_intakes");
+      const before = saved();
+      const closed = await post("/api/consultation", { name: "T", email: "a@example.com", projectType: "Other", description: "A thing" });
+      assert.equal(closed.status, 410);
+      assert.deepEqual(Object.keys(closed.body), ["error"]);
+      assert.match(closed.body.error, /no longer available; please email \S+@\S+ instead\.$/);
+      assert.equal(saved(), before);
       assert.equal((await post("/api/phase0/save", { contactEmail: "a@example.com", conversationHistory: [{ role: "user", content: "hi" }] })).body.saved, true);
       const inside = await post("/api/phase0/extract", { url: stack.env.SUPABASE_URL });
       assert.equal(inside.body.intelligence.seo.title, "127.0.0.1");
