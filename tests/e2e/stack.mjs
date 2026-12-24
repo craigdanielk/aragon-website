@@ -19,7 +19,8 @@ const key = (role) => {
 export async function startStack() {
   const db = startLocalDb();
   db.prepare();
-  db.run(readFileSync(path.join(ROOT, "supabase/migrations/20260318_create_phase0_intakes.sql"), "utf8"));
+  for (const name of ["20260318_create_phase0_intakes", "20261224093000_phase0_intakes_close_public_access"])
+    db.run(readFileSync(path.join(ROOT, `supabase/migrations/${name}.sql`), "utf8"));
   db.migrate();
 
   const rest = spawn(process.env.POSTGREST_BIN ?? "postgrest", {
