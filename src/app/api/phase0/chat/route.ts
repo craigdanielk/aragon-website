@@ -1,5 +1,10 @@
+import { eventData } from "@/lib/event-stream";
 import { PHASE0_SYSTEM_PROMPT } from "@/lib/phase0-system-prompt";
 import { clip, isForeignOrigin, isRateLimited, readJson } from "@/lib/server/request-guard";
+
+const MODEL = process.env.PHASE0_CHAT_MODEL || "anthropic/claude-sonnet-5.6";
+// The model thinks before it writes, and that counts here too: too low cuts replies off.
+const MAX_REPLY_TOKENS = 8192;
 
 // Enough for a long consultation, too little to be a free general-purpose model.
 const MAX_MESSAGES = 80;
@@ -62,8 +67,8 @@ export async function POST(request: Request) {
         "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "anthropic/claude-sonnet-4",
-        max_tokens: 2048,
+        model: MODEL,
+        max_tokens: MAX_REPLY_TOKENS,
         stream: true,
         messages: [
           { role: "system", content: systemPrompt },
@@ -81,53 +86,33 @@ export async function POST(request: Request) {
       );
     }
 
-    // Stream the response back to the client as Server-Sent Events
+    // Passes the text on as Server-Sent Events. [DONE] is sent only after a whole
+    // reply; the page treats a stream that ends without it as a failure.
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
-        const reader = response.body?.getReader();
-        if (!reader) {
-          controller.close();
-          return;
-        }
-
-        const decoder = new TextDecoder();
-        let buffer = "";
-
+        const send = (data: string) => controller.enqueue(encoder.encode(`data: ${data}\n\n`));
         try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-
-            for (const line of lines) {
-              if (line.startsWith("data: ")) {
-                const data = line.slice(6);
-                if (data === "[DONE]") {
-                  controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
-                  continue;
-                }
-
-                try {
-                  const parsed = JSON.parse(data);
-                  const text = parsed.choices?.[0]?.delta?.content;
-
-                  if (text) {
-                    controller.enqueue(
-                      encoder.encode(`data: ${JSON.stringify({ text })}\n\n`)
-                    );
-                  }
-                } catch {
-                  // Skip malformed JSON lines
-                }
-              }
+          let hasText = false;
+          let finished = false;
+          for await (const data of response.body ? eventData(response.body) : []) {
+            if (data === "[DONE]") {
+              finished = true;
+              break;
+            }
+            const event = JSON.parse(data);
+            const choice = event.choices?.[0];
+            if (event.error || ["error", "length", "content_filter"].includes(choice?.finish_reason)) {
+              throw new Error(`Reply stopped: ${event.error?.message ?? choice.finish_reason}`);
+            }
+            const text = choice?.delta?.content;
+            if (text) {
+              hasText = true;
+              send(JSON.stringify({ text }));
             }
           }
-
-          controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
+          if (!finished || !hasText) throw new Error(finished ? "Reply was empty" : "Reply ended early");
+          send("[DONE]");
         } catch (err) {
           console.error("Stream error:", err);
         } finally {
