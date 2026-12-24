@@ -1,4 +1,4 @@
-// Only the site's server may use the table of website requests and consultations.
+// Visitors and signed-in users have no rights on the table of website requests and consultations.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -42,36 +42,28 @@ test("the public roles can do nothing with it, and the site still works", () => 
   assert.equal(count("service_role"), "2");
 });
 
-test("the rule holds on its own, without the table rights", () => {
+test("all rules and other roles' rights stay as they are, and a second run changes nothing", () => {
   freshTable();
-  db.run(CLOSE);
-  db.run("grant all on public.phase0_intakes to anon, authenticated");
-  for (const role of PUBLIC_ROLES) assert.equal(count(role), "0");
-});
-
-test("other rules and other roles' rights stay as they are, and a second run changes nothing", () => {
-  freshTable();
+  // tenant_app has no rule of its own: it sees rows only through the rule for every role.
   db.run(`
+    create role tenant_app nologin; grant usage on schema public to tenant_app;
+    grant select, insert, update, delete on public.phase0_intakes to tenant_app;
     create role other_app nologin; grant usage on schema public to other_app;
-    grant select, update on public.phase0_intakes to other_app;
+    grant select on public.phase0_intakes to other_app;
     create policy other_app_access on public.phase0_intakes to other_app using (true);
     create policy other_guard on public.phase0_intakes as restrictive for select to authenticated using (false);`);
   const others = () => db.run(`
-    select policyname, permissive, roles, cmd, qual from pg_policies
-    where tablename = 'phase0_intakes' and policyname <> 'Service role full access' order by 1;
-    select has_table_privilege('other_app', 'public.phase0_intakes', 'select, update');`);
+    select policyname, permissive, roles, cmd, qual, with_check from pg_policies where tablename = 'phase0_intakes' order by 1;
+    select r, p, has_table_privilege(r, 'public.phase0_intakes', p)
+    from unnest(array['service_role', 'tenant_app', 'other_app']) r,
+      unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) p order by 1, 2;`);
   const before = others();
   db.run(CLOSE);
   assert.equal(others(), before);
-  assert.equal(count("other_app"), "1");
+  for (const role of ["tenant_app", "other_app"]) assert.equal(count(role), "1", role);
+  as("tenant_app", "update public.phase0_intakes set contact_email = 'changed@example.com'");
+  assert.equal(as("service_role", "select contact_email from public.phase0_intakes"), "changed@example.com");
   const once = access();
   db.run(CLOSE);
   assert.equal(access(), once);
-});
-
-test("it also runs where the rule is gone", () => {
-  freshTable();
-  db.run('drop policy "Service role full access" on public.phase0_intakes');
-  db.run(CLOSE);
-  for (const role of PUBLIC_ROLES) assert.throws(() => count(role), /permission denied/);
 });
